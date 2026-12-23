@@ -8,59 +8,81 @@
 <meta property="og:title" content="행당제일학원 과제 알림장">
 <meta property="og:description" content="반 이름으로 이번 주 과제를 볼 수 있습니다.">
 <meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
-    /* 알림장: 남색 표지 + 줄 공책 */
-    :root { --desk:#eef1f7; --paper:#fff; --ink:#1f2a44; --muted:#5c6780; --rule:#dfe6f2; --navy:#27407a; --navy-deep:#1c3060; --tint:#eaf0fb; --margin:#f0a6a0; --tag:#ffe9a8; --tag-ink:#6b4e00; }
+    /* 애플식 정돈(여백·큰 제목·묶음 목록) + 연필 친구와 파스텔 요일 */
+    :root { --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --muted:#6e6e73; --line:#e8e8ed; --blue:#0066cc; --fill:#f0f0f3; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:var(--desk); color:var(--ink); font:400 16px/1.65 'Noto Sans KR',sans-serif; -webkit-text-size-adjust:100%; word-break:keep-all; }
-    header { background:var(--navy); color:#fff; padding:30px 20px 76px; }
-    header > div { max-width:640px; margin:0 auto; }
-    header p { margin:0; font-size:14px; font-weight:500; opacity:.85; }
-    h1 { margin:2px 0 0; font-weight:900; font-size:32px; line-height:1.3; letter-spacing:-.02em; }
-    main { max-width:672px; margin:-48px auto 0; padding:0 16px 64px; }
-    .card { background:var(--paper); border-radius:10px; box-shadow:0 2px 10px rgba(31,42,68,.10); }
-    .search { padding:20px; }
-    .search label, #login h2 { display:block; font-weight:700; font-size:18px; margin:0 0 2px; }
-    .hint, #login p { color:var(--muted); font-size:14px; margin:0 0 14px; }
-    input { width:100%; font:inherit; font-size:17px; padding:12px 14px; border:2px solid var(--navy); border-radius:8px; background:#fff; color:inherit; }
-    input::placeholder { color:#5c6780; opacity:1; }
-    input:focus-visible, button:focus-visible, .open:focus-visible { outline:3px solid #9db7ee; outline-offset:2px; }
-    button { font:inherit; color:inherit; cursor:pointer; }
-    #gbtn { display:flex; min-height:44px; }
-    .open { display:inline-block; padding:11px 20px; border-radius:8px; background:var(--navy); color:#fff; font-weight:700; text-decoration:none; }
-    #results { margin-top:14px; }
-    #results h2 { font-size:14px; font-weight:700; color:var(--muted); margin:18px 2px 6px; }
-    #results button { display:flex; width:100%; min-height:52px; align-items:center; justify-content:space-between; gap:10px; text-align:left; font-weight:500; background:var(--paper); border:0; border-radius:8px; box-shadow:0 1px 4px rgba(31,42,68,.10); padding:11px 14px; margin-bottom:8px; }
-    #results button::after { content:'›'; order:2; font-size:20px; line-height:1; color:var(--navy); }
-    #results button:hover { background:var(--tint); }
-    #results small { order:1; margin-left:auto; font-size:12px; font-weight:500; color:var(--muted); white-space:nowrap; }
-    .note { background:var(--paper); border-radius:10px; padding:28px 16px; color:var(--muted); text-align:center; }
-    #view { margin-top:18px; }
-    .book { overflow:hidden; }
-    .classhead { padding:18px 20px 14px; border-bottom:2px solid var(--navy); }
-    .classhead h2 { font-size:22px; font-weight:900; line-height:1.35; margin:0 0 10px; }
-    .back { min-height:44px; margin:0 0 6px; padding:0 4px; border:0; background:none; color:var(--navy); font-weight:700; font-size:15px; }
-    .weekbar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .weekbar strong { font-size:16px; background:var(--tag); color:var(--tag-ink); padding:3px 12px; border-radius:4px; font-variant-numeric:tabular-nums; }
-    .weekbar button { min-height:44px; padding:0 12px; font-size:14px; font-weight:500; background:var(--tint); color:var(--navy-deep); border:0; border-radius:8px; }
-    .weekbar button:hover:not(:disabled) { background:#d9e4f8; }
-    .weekbar button:disabled { opacity:.45; cursor:default; }
-    .subject h3 { margin:0; padding:9px 20px 9px 64px; font-size:17px; font-weight:700; color:var(--navy-deep); background:var(--tint); }
-    .day { display:grid; grid-template-columns:50px 1fr; border-bottom:1px solid var(--rule); }
-    .day > b { text-align:center; padding:10px 0; font-weight:700; }
-    .day p { margin:0; padding:10px 18px 10px 14px; white-space:pre-line; overflow-wrap:anywhere; font-size:16px; }
-    .lines { background:linear-gradient(90deg, transparent 50px, var(--margin) 50px, var(--margin) 51px, transparent 51px); padding-bottom:22px; }
-    .lines .note { border-radius:0; background:none; padding-left:64px; text-align:left; }
-    footer { margin-top:22px; color:var(--muted); font-size:13px; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:400 17px/1.55 -apple-system,BlinkMacSystemFont,'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; letter-spacing:-.01em; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; word-break:keep-all; }
+    main { max-width:640px; margin:0 auto; padding:0 20px 72px; }
+    header { text-align:center; padding:44px 20px 30px; }
+    .pal { width:76px; height:88px; transform-origin:50% 100%; animation:hello 1.2s cubic-bezier(.3,0,.2,1) .3s 1; }
+    @keyframes hello { 0%,100% { transform:rotate(0); } 30% { transform:rotate(-8deg); } 65% { transform:rotate(6deg); } }
+    header p { margin:12px 0 0; font-size:15px; font-weight:600; color:var(--muted); }
+    h1 { margin:2px 0 0; font-weight:700; font-size:clamp(32px,9vw,44px); line-height:1.15; letter-spacing:-.03em; }
+    .card { background:var(--card); border-radius:22px; }
+    .search { padding:22px 20px; }
+    #login { text-align:center; padding:30px 22px; }
+    #login h2 { font-weight:700; font-size:22px; letter-spacing:-.02em; margin:0 0 4px; }
+    #login p { color:var(--muted); font-size:16px; margin:0 0 20px; }
+    #gbtn { display:flex; justify-content:center; min-height:44px; }
+    .open { display:inline-block; padding:11px 24px; border-radius:99px; background:var(--blue); color:#fff; font-weight:600; text-decoration:none; }
+    .search label { display:block; font-weight:700; font-size:20px; letter-spacing:-.02em; }
+    .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
+    input { width:100%; font:inherit; padding:12px 16px 12px 42px; border:0; border-radius:14px; color:inherit; -webkit-appearance:none; appearance:none;
+        background:var(--fill) no-repeat 14px 50% / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.500' cy='7.500' r='5.500'/%3E%3Cpath d='m12 12 4 4'/%3E%3C/svg%3E"); }
+    input::placeholder { color:var(--muted); opacity:1; }
+    input:focus-visible, button:focus-visible, .open:focus-visible { outline:3px solid #6cb0f5; outline-offset:2px; }
+    button { font:inherit; color:inherit; cursor:pointer; letter-spacing:inherit; }
+    #results { margin-top:20px; }
+    #results h2 { font-size:15px; font-weight:600; color:var(--muted); margin:22px 18px 8px; }
+    .group { background:var(--card); border-radius:22px; overflow:hidden; }
+    .group button { position:relative; display:flex; width:100%; min-height:54px; align-items:center; gap:10px; text-align:left; background:none; border:0; padding:13px 18px; }
+    .group button + button::before { content:''; position:absolute; top:0; left:18px; right:0; height:1px; background:var(--line); }
+    .group button span { flex:1; }
+    .group button small { font-size:14px; color:var(--muted); white-space:nowrap; }
+    .group button::after { content:''; width:8px; height:8px; border:solid #a1a1a6; border-width:2px 2px 0 0; transform:rotate(45deg); }
+    .group button:hover { background:#fafafc; }
+    .group button:active { background:var(--fill); }
+    .group button:focus-visible { outline-offset:-3px; border-radius:22px; }
+    .note { background:var(--card); border-radius:22px; padding:30px 18px; color:var(--muted); text-align:center; }
+    #view { margin-top:20px; }
+    .classhead { padding:0 2px 14px; }
+    .back { min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--blue); }
+    .classhead h2 { font-size:28px; font-weight:700; line-height:1.25; letter-spacing:-.03em; margin:0 0 12px; }
+    .weekbar { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card); border-radius:99px; padding:4px; }
+    .weekbar strong { font-weight:600; font-variant-numeric:tabular-nums; }
+    .weekbar button { min-height:44px; padding:0 16px; font-size:15px; font-weight:500; color:var(--blue); background:none; border:0; border-radius:99px; }
+    .weekbar button:hover:not(:disabled) { background:var(--fill); }
+    .weekbar button:disabled { color:#86868b; cursor:default; opacity:.7; }
+    .subject { padding:18px 18px 8px; margin-bottom:14px; }
+    .subject h3 { margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+    .day { display:grid; grid-template-columns:36px 1fr; gap:14px; align-items:start; padding:11px 0; }
+    .day + .day { position:relative; }
+    .day + .day::before { content:''; position:absolute; top:0; left:50px; right:-18px; height:1px; background:var(--line); }
+    .day > b { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; font-size:15px; font-weight:700; background:#e6e3fb; color:#46399a; }
+    .day[data-d="월"] > b { background:#ffe1e4; color:#a8243a; } .day[data-d="화"] > b { background:#ffecc9; color:#875200; } .day[data-d="수"] > b { background:#dcf5dc; color:#1c6b2c; }
+    .day[data-d="목"] > b { background:#d8edff; color:#0b5394; } .day[data-d="금"] > b { background:#e9e2fd; color:#5a37a8; } .day[data-d="토"] > b { background:#ffe0f0; color:#a1256b; }
+    .day p { margin:0; padding-top:5px; white-space:pre-line; overflow-wrap:anywhere; }
+    footer { margin-top:26px; color:var(--muted); font-size:13px; text-align:center; }
     [hidden] { display:none !important; }
+    @media (prefers-reduced-motion:reduce) { .pal { animation:none; } }
 </style>
 </head>
 <body>
-<header><div>
+<header>
+    <!-- 연필 친구 -->
+    <svg class="pal" viewBox="0 0 84 96" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ffd95e"/><stop offset="1" stop-color="#ffb938"/></linearGradient></defs>
+        <path d="M22 60 10 50M62 60l12-14" fill="none" stroke="#ffc548" stroke-width="6"/>
+        <path d="M22 38 39.500 8.500a3 3 0 0 1 5 0L62 38Z" fill="#ffe6c7"/><path d="m35.500 15.200 4-6.700a3 3 0 0 1 5 0l4 6.700q-6.500 3.500-13 0Z" fill="#3a3a3c"/>
+        <path d="M22 36h40v40H22Z" fill="url(#g)"/><path d="M22 74h40v6a11 11 0 0 1-11 11H33a11 11 0 0 1-11-11Z" fill="#ff8fa3"/><path d="M22 71h40v6H22Z" fill="#e5e5ea"/>
+        <circle cx="34.500" cy="52" r="3" fill="#1d1d1f"/><circle cx="49.500" cy="52" r="3" fill="#1d1d1f"/><circle cx="35.500" cy="51" r="1" fill="#fff"/><circle cx="50.500" cy="51" r="1" fill="#fff"/>
+        <path d="M38.500 58q3.500 4 7 0" fill="none" stroke="#1d1d1f" stroke-width="2.200"/><circle cx="29" cy="59" r="3.200" fill="#ff8fa3" opacity=".75"/><circle cx="55" cy="59" r="3.200" fill="#ff8fa3" opacity=".75"/>
+    </svg>
     <p>행당제일학원</p>
-    <h1>우리 반 과제 알림장</h1>
-</div></header>
+    <h1>과제 알림장</h1>
+</header>
 <main>
     <div class="card search" id="login">
         <h2>구글 로그인 후 볼 수 있어요</h2>
@@ -126,7 +148,7 @@
         const g = window.google && google.accounts && google.accounts.id;
         if (!g) return; // 구글 스크립트가 도착하면 onGoogleLibraryLoad 가 다시 부른다
         g.initialize({ client_id: CLIENT_ID, callback: r => signedIn(r.credential), auto_select: true });
-        g.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'rectangular', text: 'signin_with', locale: 'ko' });
+        g.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko' });
         g.prompt();
     }
     window.onGoogleLibraryLoad = () => { if (!token) startGoogle(); };
@@ -155,7 +177,8 @@
         if (!hits.length) { box.innerHTML = '<div class="note">맞는 반이 없습니다. 학년이나 과목만 넣어서 다시 찾아보세요.</div>'; return; }
         const row = c => `<button type="button" data-id="${esc(c.id)}"><span>${esc(title(c))}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>`;
         const now = hits.filter(c => !c.last), past = hits.filter(c => c.last);
-        box.innerHTML = now.map(row).join('') + (past.length ? `<h2>지난 반</h2>${past.map(row).join('')}` : '');
+        const group = list => list.length ? `<div class="group">${list.map(row).join('')}</div>` : '';
+        box.innerHTML = group(now) + (past.length ? `<h2>지난 반</h2>${group(past)}` : '');
     }
 
     async function openClass(id) {
@@ -178,15 +201,15 @@
         const w = current.weeks[weekIdx];
         $('view').innerHTML = `
             ${$('q').value.trim() ? '<button type="button" class="back" data-back>‹ 검색 결과로</button>' : ''}
-            <div class="card book"><div class="classhead"><h2>${esc(title(current))}</h2>
+            <div><div class="classhead"><h2>${esc(title(current))}</h2>
             <div class="weekbar">
-                <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>◀ 이전 주</button>
+                <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>이전 주</button>
                 <strong>${esc(w.label)}</strong>
-                <button type="button" data-step="-1" ${weekIdx === 0 ? 'disabled' : ''}>다음 주 ▶</button>
+                <button type="button" data-step="-1" ${weekIdx === 0 ? 'disabled' : ''}>다음 주</button>
             </div></div><div class="lines">
             ${w.subjects.length ? w.subjects.map(s => `
-                <div class="subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
-                    ${s.days.map(d => `<div class="day"><b>${esc(d.day)}</b><p>${esc(d['과제'])}</p></div>`).join('')}
+                <div class="card subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
+                    ${s.days.map(d => `<div class="day" data-d="${esc(d.day)}"><b>${esc(d.day)}</b><p>${esc(d['과제'])}</p></div>`).join('')}
                 </div>`).join('') : '<div class="note">이 주에는 아직 과제가 없습니다.</div>'}</div></div>`;
     }
 
