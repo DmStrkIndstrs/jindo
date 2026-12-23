@@ -4,68 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>행당제일학원 과제 조회</title>
-<meta property="og:title" content="행당제일학원 과제 조회">
+<title>행당제일학원 과제 알림장</title>
+<meta property="og:title" content="행당제일학원 과제 알림장">
 <meta property="og:description" content="반 이름으로 이번 주 과제를 볼 수 있습니다.">
 <meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-    /* 정공법 과학(JHT) 사이트와 같은 색·글꼴·카드 모양 */
-    :root { --paper:#f4f7f3; --card:#fff; --ink:#26302b; --muted:#64706a; --line:#e5ebe6; --sprout:#1f9d6b; --deep:#16875a; --soft:#e2f3ea; --ring:#bfe6d2; --sun-soft:#fdf0d6; --sun-ink:#8a5f0f; --shadow:0 10px 30px -18px rgba(31,157,107,.35); }
+    /* 알림장: 남색 표지 + 줄 공책 */
+    :root { --desk:#eef1f7; --paper:#fff; --ink:#1f2a44; --muted:#5c6780; --rule:#dfe6f2; --navy:#27407a; --navy-deep:#1c3060; --tint:#eaf0fb; --margin:#f0a6a0; --tag:#ffe9a8; --tag-ink:#6b4e00; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; color:var(--ink); font:400 16px/1.6 'Noto Sans KR',sans-serif; -webkit-text-size-adjust:100%;
-        background:var(--paper) radial-gradient(rgba(31,157,107,.06) 1.4px, transparent 1.4px); background-size:22px 22px; }
-    main { max-width:672px; margin:0 auto; padding:40px 16px 72px; }
-    header { text-align:center; margin-bottom:28px; }
-    .mark { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:16px; background:var(--sprout); color:#fff; transform:rotate(3deg); box-shadow:var(--shadow); margin-bottom:14px; }
-    .mark svg { width:28px; height:28px; }
-    h1 { font:400 clamp(32px,9vw,46px)/1.2 'Jua',sans-serif; margin:0; }
-    .tagline { margin:10px 0 0; font:400 19px/1.6 'Gaegu',cursive; color:var(--muted); }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
-    .search { padding:26px 22px; text-align:center; }
-    .search label { display:block; font:400 21px 'Jua',sans-serif; margin-bottom:4px; }
-    .hint { color:var(--muted); font-size:14px; margin:0 0 16px; }
-    input { width:100%; font:inherit; font-size:17px; text-align:center; padding:12px 14px; border:1px solid var(--ring); border-radius:12px; background:var(--paper); color:inherit; }
-    input::placeholder { color:var(--muted); opacity:1; }
-    input:focus-visible, button:focus-visible { outline:3px solid var(--ring); outline-offset:1px; border-color:var(--sprout); }
+    body { margin:0; min-height:100vh; background:var(--desk); color:var(--ink); font:400 16px/1.65 'Noto Sans KR',sans-serif; -webkit-text-size-adjust:100%; word-break:keep-all; }
+    header { background:var(--navy); color:#fff; padding:30px 20px 76px; }
+    header > div { max-width:640px; margin:0 auto; }
+    header p { margin:0; font-size:14px; font-weight:500; opacity:.85; }
+    h1 { margin:2px 0 0; font-weight:900; font-size:32px; line-height:1.3; letter-spacing:-.02em; }
+    main { max-width:672px; margin:-48px auto 0; padding:0 16px 64px; }
+    .card { background:var(--paper); border-radius:10px; box-shadow:0 2px 10px rgba(31,42,68,.10); }
+    .search { padding:20px; }
+    .search label, #login h2 { display:block; font-weight:700; font-size:18px; margin:0 0 2px; }
+    .hint, #login p { color:var(--muted); font-size:14px; margin:0 0 14px; }
+    input { width:100%; font:inherit; font-size:17px; padding:12px 14px; border:2px solid var(--navy); border-radius:8px; background:#fff; color:inherit; }
+    input::placeholder { color:#5c6780; opacity:1; }
+    input:focus-visible, button:focus-visible, .open:focus-visible { outline:3px solid #9db7ee; outline-offset:2px; }
     button { font:inherit; color:inherit; cursor:pointer; }
-    #results { margin-top:16px; }
-    #results h2 { font:400 17px 'Jua',sans-serif; color:var(--muted); margin:20px 4px 8px; }
-    #results button { display:flex; width:100%; min-height:52px; align-items:center; justify-content:space-between; gap:12px; text-align:left; font-weight:500; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:11px 16px; margin-bottom:8px; }
-    #results button:hover { border-color:var(--ring); background:var(--soft); }
-    #results small { font-size:12px; font-weight:700; white-space:nowrap; color:var(--sun-ink); background:var(--sun-soft); padding:3px 10px; border-radius:99px; }
-    .note { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:28px 16px; color:var(--muted); text-align:center; }
-    #view { margin-top:20px; }
-    .classhead { position:relative; overflow:hidden; padding:24px 20px 18px; margin-bottom:16px; }
-    .classhead::before { content:''; position:absolute; inset:0 0 auto; height:6px; background:var(--sprout); }
-    .classhead h2 { font:400 26px/1.3 'Jua',sans-serif; margin:0 0 14px; text-align:center; }
+    #gbtn { display:flex; min-height:44px; }
+    .open { display:inline-block; padding:11px 20px; border-radius:8px; background:var(--navy); color:#fff; font-weight:700; text-decoration:none; }
+    #results { margin-top:14px; }
+    #results h2 { font-size:14px; font-weight:700; color:var(--muted); margin:18px 2px 6px; }
+    #results button { display:flex; width:100%; min-height:52px; align-items:center; justify-content:space-between; gap:10px; text-align:left; font-weight:500; background:var(--paper); border:0; border-radius:8px; box-shadow:0 1px 4px rgba(31,42,68,.10); padding:11px 14px; margin-bottom:8px; }
+    #results button::after { content:'›'; order:2; font-size:20px; line-height:1; color:var(--navy); }
+    #results button:hover { background:var(--tint); }
+    #results small { order:1; margin-left:auto; font-size:12px; font-weight:500; color:var(--muted); white-space:nowrap; }
+    .note { background:var(--paper); border-radius:10px; padding:28px 16px; color:var(--muted); text-align:center; }
+    #view { margin-top:18px; }
+    .book { overflow:hidden; }
+    .classhead { padding:18px 20px 14px; border-bottom:2px solid var(--navy); }
+    .classhead h2 { font-size:22px; font-weight:900; line-height:1.35; margin:0 0 10px; }
+    .back { min-height:44px; margin:0 0 6px; padding:0 4px; border:0; background:none; color:var(--navy); font-weight:700; font-size:15px; }
     .weekbar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .weekbar strong { font:400 18px 'Jua',sans-serif; color:var(--deep); text-align:center; }
-    .weekbar button { min-height:44px; padding:0 14px; font-size:14px; font-weight:700; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:99px; }
-    .weekbar button:hover:not(:disabled) { border-color:var(--ring); color:var(--deep); }
-    .weekbar button:disabled { opacity:.4; cursor:default; }
-    .subject { padding:20px; margin-bottom:14px; }
-    .subject h3 { display:flex; align-items:center; gap:8px; margin:0 0 12px; font:400 20px 'Jua',sans-serif; }
-    .subject h3::before { content:''; width:6px; height:20px; border-radius:2px; background:var(--sprout); }
-    .day { display:grid; grid-template-columns:34px 1fr; gap:4px 12px; padding:13px 14px; background:var(--paper); border:1px solid var(--line); border-radius:12px; }
-    .day + .day { margin-top:8px; }
-    .day > b { font:400 19px 'Jua',sans-serif; color:var(--deep); }
-    .day p { margin:0; white-space:pre-line; overflow-wrap:anywhere; font-size:15px; }
-    footer { margin-top:32px; text-align:center; color:var(--muted); font-size:13px; }
+    .weekbar strong { font-size:16px; background:var(--tag); color:var(--tag-ink); padding:3px 12px; border-radius:4px; font-variant-numeric:tabular-nums; }
+    .weekbar button { min-height:44px; padding:0 12px; font-size:14px; font-weight:500; background:var(--tint); color:var(--navy-deep); border:0; border-radius:8px; }
+    .weekbar button:hover:not(:disabled) { background:#d9e4f8; }
+    .weekbar button:disabled { opacity:.45; cursor:default; }
+    .subject h3 { margin:0; padding:9px 20px 9px 64px; font-size:17px; font-weight:700; color:var(--navy-deep); background:var(--tint); }
+    .day { display:grid; grid-template-columns:50px 1fr; border-bottom:1px solid var(--rule); }
+    .day > b { text-align:center; padding:10px 0; font-weight:700; }
+    .day p { margin:0; padding:10px 18px 10px 14px; white-space:pre-line; overflow-wrap:anywhere; font-size:16px; }
+    .lines { background:linear-gradient(90deg, transparent 50px, var(--margin) 50px, var(--margin) 51px, transparent 51px); padding-bottom:22px; }
+    .lines .note { border-radius:0; background:none; padding-left:64px; text-align:left; }
+    footer { margin-top:22px; color:var(--muted); font-size:13px; }
     [hidden] { display:none !important; }
-    #login p { color:var(--muted); font-size:15px; margin:0 0 18px; }
-    #login h2 { font:400 21px 'Jua',sans-serif; margin:0 0 6px; }
-    #gbtn { display:flex; justify-content:center; min-height:44px; }
-    .open { display:inline-block; padding:12px 22px; border-radius:12px; background:var(--deep); color:#fff; font-weight:700; text-decoration:none; }
 </style>
 </head>
 <body>
+<header><div>
+    <p>행당제일학원</p>
+    <h1>우리 반 과제 알림장</h1>
+</div></header>
 <main>
-    <header>
-        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z"/><path d="M12 11c0-3 2.5-5.5 6.5-5.5 0 3.2-2.7 5.5-6.5 5.5Z"/></svg></span>
-        <h1>행당제일학원</h1>
-        <p class="tagline">🌱 우리 아이 반 과제</p>
-    </header>
     <div class="card search" id="login">
         <h2>구글 로그인 후 볼 수 있어요</h2>
         <p id="loginText">쓰시던 구글 계정으로 로그인해 주세요.</p>
@@ -116,6 +112,7 @@
 
     /** 카카오톡 안에서 열린 화면에서는 구글이 로그인을 막는다. 바깥 브라우저로 열도록 안내한다 */
     function startGoogle() {
+        if (!/apps\.googleusercontent\.com$/.test(CLIENT_ID)) { $('login').querySelector('h2').textContent = '준비 중입니다'; $('loginText').textContent = '곧 과제를 볼 수 있습니다.'; return; }
         const ua = navigator.userAgent;
         if (/KAKAOTALK/i.test(ua)) {
             $('loginText').textContent = '카카오톡 안에서는 구글 로그인이 되지 않습니다. 아래 버튼으로 열어 주세요.';
@@ -129,7 +126,7 @@
         const g = window.google && google.accounts && google.accounts.id;
         if (!g) return; // 구글 스크립트가 도착하면 onGoogleLibraryLoad 가 다시 부른다
         g.initialize({ client_id: CLIENT_ID, callback: r => signedIn(r.credential), auto_select: true });
-        g.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko' });
+        g.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'rectangular', text: 'signin_with', locale: 'ko' });
         g.prompt();
     }
     window.onGoogleLibraryLoad = () => { if (!token) startGoogle(); };
@@ -180,21 +177,22 @@
     function render() {
         const w = current.weeks[weekIdx];
         $('view').innerHTML = `
-            <div class="card classhead"><h2>${esc(title(current))}</h2>
+            ${$('q').value.trim() ? '<button type="button" class="back" data-back>‹ 검색 결과로</button>' : ''}
+            <div class="card book"><div class="classhead"><h2>${esc(title(current))}</h2>
             <div class="weekbar">
                 <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>◀ 이전 주</button>
                 <strong>${esc(w.label)}</strong>
                 <button type="button" data-step="-1" ${weekIdx === 0 ? 'disabled' : ''}>다음 주 ▶</button>
-            </div></div>
+            </div></div><div class="lines">
             ${w.subjects.length ? w.subjects.map(s => `
-                <div class="card subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
+                <div class="subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
                     ${s.days.map(d => `<div class="day"><b>${esc(d.day)}</b><p>${esc(d['과제'])}</p></div>`).join('')}
-                </div>`).join('') : '<div class="note">이 주에는 아직 과제가 없습니다.</div>'}`;
+                </div>`).join('') : '<div class="note">이 주에는 아직 과제가 없습니다.</div>'}</div></div>`;
     }
 
     $('q').addEventListener('input', search);
     $('results').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openClass(b.dataset.id); });
-    $('view').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
+    $('view').addEventListener('click', e => { if (e.target.closest('[data-back]')) return search(); const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
 
     if (token) start(); else startGoogle();
 </script>
