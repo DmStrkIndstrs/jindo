@@ -33,7 +33,13 @@
     #login p { color:var(--muted); font-size:16px; margin:0 0 20px; }
     #gbtn { display:flex; justify-content:center; min-height:44px; }
     .open { display:inline-block; padding:11px 24px; border-radius:99px; background:var(--blue); color:#fff; font-weight:600; text-decoration:none; }
-    .search label { display:block; font-weight:700; font-size:20px; letter-spacing:-.02em; }
+    .search h2 { margin:0 0 12px; font-weight:700; font-size:20px; letter-spacing:-.02em; }
+    .search label { display:block; margin:22px 0 8px; font-size:15px; font-weight:600; color:var(--muted); }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chips .hint { margin:0; }
+    .chips button { min-height:44px; padding:0 17px; border:0; border-radius:99px; background:var(--fill); font-weight:500; }
+    .chips button:hover { background:var(--line); }
+    .chips button[aria-pressed=true] { background:var(--ink); color:#fff; }
     .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
     input { width:100%; font:inherit; padding:12px 16px 12px 42px; border:0; border-radius:14px; color:inherit; -webkit-appearance:none; appearance:none;
         background:var(--fill) no-repeat 14px 50% / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.500' cy='7.500' r='5.500'/%3E%3Cpath d='m12 12 4 4'/%3E%3C/svg%3E"); }
@@ -43,20 +49,29 @@
     #results { margin-top:20px; }
     #results h2 { font-size:15px; font-weight:600; color:var(--muted); margin:22px 18px 8px; }
     .group { background:var(--card); border-radius:22px; overflow:hidden; }
-    .group button { position:relative; display:flex; width:100%; min-height:54px; align-items:center; gap:10px; text-align:left; background:none; border:0; padding:13px 18px; }
-    .group button + button::before { content:''; position:absolute; top:0; left:18px; right:0; height:1px; background:var(--line); }
-    .group button span { flex:1; }
-    .group button small { font-size:14px; color:var(--muted); white-space:nowrap; }
-    .group button::after { content:''; width:8px; height:8px; border:solid #a1a1a6; border-width:2px 2px 0 0; transform:rotate(45deg); }
-    .group button:hover { background:#fafafc; }
-    .group button:active { background:var(--fill); }
+    .item { position:relative; display:flex; }
+    .group .go { flex:1; min-width:0; display:flex; width:100%; min-height:54px; align-items:center; gap:10px; text-align:left; background:none; border:0; padding:13px 18px; }
+    .item + .item::before { content:''; position:absolute; top:0; left:18px; right:0; height:1px; background:var(--line); }
+    .group .go span { flex:1; }
+    .group .go small { font-size:14px; color:var(--muted); white-space:nowrap; }
+    .group .go:hover { background:#fafafc; }
+    .group .go:active { background:var(--fill); }
     .group button:focus-visible { outline-offset:-3px; border-radius:22px; }
+    .star { flex:none; display:grid; place-items:center; width:52px; min-height:52px; padding:0; border:0; border-radius:99px; background:none; }
+    .star svg { width:24px; height:24px; fill:none; stroke:#8e8e93; stroke-width:1.8; stroke-linejoin:round; transition:scale .25s cubic-bezier(.16,1,.3,1); }
+    .star:hover svg { stroke:#b87900; }
+    .star:active svg { scale:.8; }
+    .star[aria-pressed=true] svg { fill:#ffc531; stroke:#b87900; }
+    #favs { margin-bottom:16px; }
+    #favs h2 { margin:0 2px 10px; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+    .headline { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:12px; }
+    .headline .star { margin:-8px -10px 0 0; }
     .note { background:var(--card); border-radius:22px; padding:30px 18px; color:var(--muted); text-align:center; }
     #view { margin-top:20px; }
     .classhead { padding:0 2px 14px; }
     .back { min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--blue); }
     .back::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border:solid currentColor; border-width:0 0 2px 2px; transform:rotate(45deg); }
-    .classhead h2 { font-size:28px; font-weight:700; line-height:1.25; letter-spacing:-.03em; margin:0 0 12px; }
+    .classhead h2 { font-size:28px; font-weight:700; line-height:1.25; letter-spacing:-.03em; margin:0; }
     .weekbar { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card); border-radius:99px; padding:4px; }
     .weekbar strong { font-weight:600; font-variant-numeric:tabular-nums; }
     .weekbar button { min-height:44px; padding:0 16px; font-size:15px; font-weight:500; color:var(--blue); background:none; border:0; border-radius:99px; }
@@ -91,9 +106,11 @@
         <p id="loginText">쓰시던 구글 계정으로 로그인해 주세요.</p>
         <div id="gbtn"></div>
     </div>
+    <section id="favs" hidden></section>
     <div class="card search" id="searchCard" hidden>
-    <label for="q">반 이름으로 조회</label>
-    <p class="hint" id="hint">학년, 학교, 과목 중 아는 것을 입력해 주세요.</p>
+    <h2 id="gradeTitle">학년을 골라 주세요</h2>
+    <div class="chips" id="chips" role="group" aria-labelledby="gradeTitle"><p class="hint">반을 불러오는 중입니다…</p></div>
+    <label for="q">또는 이름으로 찾기</label>
     <input id="q" type="search" autocomplete="off" placeholder="예: 예비고2 물리, 예비중3 월수금" enterkeyhint="search">
     </div>
     <div id="results" aria-live="polite"></div>
@@ -109,7 +126,8 @@
     /** '예비고2 예비고2 물리B' 처럼 학년이 겹치면 한 번만 쓴다 */
     const title = c => flat(c.name).startsWith(flat(c.grade)) ? flat(c.name) : flat(c.grade) + ' ' + flat(c.name);
 
-    let classes = null, current = null, weekIdx = 0, openSeq = 0;
+    const PAST = '지난 반';
+    let classes = null, current = null, weekIdx = 0, openSeq = 0, grade = '', listY = 0;
 
     let token = sessionStorage.getItem('token') || '';
 
@@ -124,7 +142,7 @@
 
     function showLogin(text) {
         token = ''; sessionStorage.removeItem('token');
-        $('login').hidden = false; $('searchCard').hidden = true; $('view').hidden = true; $('results').innerHTML = '';
+        $('login').hidden = false; $('searchCard').hidden = true; $('favs').hidden = true; $('view').hidden = true; $('results').innerHTML = '';
         if (text) $('loginText').textContent = text;
         startGoogle();
     }
@@ -158,52 +176,111 @@
     function start() {
         $('login').hidden = true; $('searchCard').hidden = false;
         loadList();
-        if (location.hash.length > 1) { try { openClass(decodeURIComponent(location.hash.slice(1))); } catch (err) { /* 잘린 주소는 무시 */ } }
+        if (hashId()) openClass(hashId());
     }
 
     async function loadList() {
         try { classes = (await get('')).classes; }
-        catch (err) { if (!token) return; classes = null; $('results').innerHTML = '<div class="note">지금은 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</div>'; return; }
-        if ($('q').value.trim()) search();
+        catch (err) { if (!token) return; classes = null; $('chips').innerHTML = '<p class="hint">지금은 반을 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</p>'; return; }
+        drawChips();
+        if ($('view').hidden) showList();
     }
 
-    function search() {
-        const words = $('q').value.trim().split(/\s+/).map(norm).filter(Boolean);
-        const box = $('results');
-        $('view').hidden = true;
-        openSeq++;
-        if (location.hash) history.replaceState(null, '', location.pathname);
-        if (!words.length) { box.innerHTML = ''; return; }
-        if (!classes) { box.innerHTML = '<div class="note">반을 불러오는 중입니다…</div>'; return; }
-        const hits = classes.filter(c => words.every(w => norm(c.grade + c.name).includes(w)));
-        if (!hits.length) { box.innerHTML = '<div class="note">맞는 반이 없습니다. 학년이나 과목만 넣어서 다시 찾아보세요.</div>'; return; }
-        const row = c => `<button type="button" data-id="${esc(c.id)}"><span>${esc(title(c))}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>`;
-        const now = hits.filter(c => !c.last), past = hits.filter(c => c.last);
-        const group = list => list.length ? `<div class="group">${list.map(row).join('')}</div>` : '';
-        box.innerHTML = group(now) + (past.length ? `<h2>지난 반</h2>${group(past)}` : '');
+    /** 초 → 예비중 → 중 → 예비고 → 고 → 그 밖의 순서 */
+    const gradeRank = g => { const m = g.match(/^(초|예비중|중|예비고|고)(\d)/); return m ? ['초', '예비중', '중', '예비고', '고'].indexOf(m[1]) * 10 + +m[2] : 99; };
+    const byGrade = (a, b) => gradeRank(a) - gradeRank(b);
+    const gradesOf = list => [...new Set(list.map(c => flat(c.grade)))].sort(byGrade);
+
+    function drawChips() {
+        const names = gradesOf(classes.filter(c => !c.last)).concat(classes.some(c => c.last) ? PAST : []);
+        if (!names.includes(grade)) grade = '';
+        $('chips').innerHTML = names.map(g => `<button type="button" data-grade="${esc(g)}" aria-pressed="${g === grade}">${esc(g)}</button>`).join('');
     }
+
+    /** 즐겨찾기한 반. 누구인지 저장하지 않으려고 서버가 아니라 이 기기에만 둔다 */
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem('favs')) || []; } catch (err) { /* 저장이 막힌 브라우저 */ }
+    if (!Array.isArray(favs)) favs = [];
+    const star = (id, name) => `<button type="button" class="star" data-star="${esc(id)}" aria-pressed="${favs.includes(id)}" aria-label="${esc(name)} 즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.300 2.700 5.500 6 .9-4.350 4.230 1.030 6L12 17.100l-5.380 2.830 1.030-6L3.300 9.700l6-.9Z"/></svg></button>`;
+
+    function toggleStar(id) {
+        favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
+        try { localStorage.setItem('favs', JSON.stringify(favs)); } catch (err) { /* 저장이 막혀도 지금 화면에서는 쓸 수 있다 */ }
+        document.querySelectorAll('[data-star]').forEach(b => b.setAttribute('aria-pressed', favs.includes(b.dataset.star)));
+        drawFavs();
+    }
+
+    function drawFavs() {
+        const list = favs.map(id => (classes || []).find(c => c.id === id)).filter(Boolean);
+        $('favs').hidden = !list.length || !$('view').hidden;
+        $('favs').innerHTML = list.length ? '<h2>즐겨찾는 반</h2>' + group('', list, title) : '';
+    }
+
+    const row = (c, name) => `<div class="item"><button type="button" class="go" data-id="${esc(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>${star(c.id, title(c))}</div>`;
+    const group = (head, list, name) => list.length ? (head ? `<h2>${esc(head)}</h2>` : '') + `<div class="group">${list.map(c => row(c, name(c))).join('')}</div>` : '';
+
+    /** 고른 학년의 반. 반이 많은 학년은 과목별로 묶는다 */
+    function gradeList() {
+        if (grade === PAST) {
+            const past = classes.filter(c => c.last);
+            return gradesOf(past).map(g => group(g, past.filter(c => flat(c.grade) === g), title)).join('');
+        }
+        const list = classes.filter(c => !c.last && flat(c.grade) === grade);
+        const short = c => { const n = flat(c.name); return n.startsWith(grade) && flat(n.slice(grade.length)) || n; };
+        if (list.length <= 10) return group('', list, short);
+        const kinds = new Map();
+        list.forEach(c => { const k = (short(c).match(/^[가-힣]+/) || [''])[0]; kinds.set(k, (kinds.get(k) || []).concat(c)); });
+        const many = [...kinds].filter(([k, l]) => k && l.length > 1), rest = [...kinds].filter(([k, l]) => !k || l.length < 2).flatMap(([, l]) => l);
+        return many.map(([k, l]) => group(k, l, short)).join('') + group('그 밖의 과목', rest, short);
+    }
+
+    function showList() {
+        const words = $('q').value.trim().split(/\s+/).map(norm).filter(Boolean), box = $('results');
+        openSeq++;
+        $('view').hidden = true; $('searchCard').hidden = false;
+        drawFavs();
+        if (!classes) { box.innerHTML = ''; return; }
+        if (!words.length) { box.innerHTML = grade ? gradeList() : ''; return; }
+        const hits = classes.filter(c => words.every(w => norm(c.grade + c.name).includes(w)));
+        box.innerHTML = hits.length ? group('', hits.filter(c => !c.last), title) + group(PAST, hits.filter(c => c.last), title)
+            : '<div class="note">맞는 반이 없습니다. 위에서 학년을 골라 찾아보세요.</div>';
+    }
+
+    /** 폰의 뒤로 가기로도 반 목록에 돌아오도록 주소를 쌓는다 */
+    function goBack() {
+        if (history.state && history.state.fromList) return history.back();
+        history.replaceState(null, '', location.pathname + location.search);
+        showList();
+    }
+    const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (err) { return ''; } };
+    window.addEventListener('popstate', () => {
+        if (!token) return;
+        if (hashId()) return openClass(hashId());
+        showList(); scrollTo(0, listY);
+    });
+    const BACK = '<button type="button" class="back" data-back>반 목록으로</button>';
 
     async function openClass(id) {
         const seq = ++openSeq, view = $('view');
-        $('results').innerHTML = '';
+        $('results').innerHTML = ''; $('searchCard').hidden = true; $('favs').hidden = true;
         view.hidden = false;
-        view.innerHTML = '<div class="note">과제를 불러오는 중입니다…</div>';
+        view.innerHTML = BACK + '<div class="note">과제를 불러오는 중입니다…</div>';
+        scrollTo(0, 0);
         try {
             const data = (await get(id)).data;
             if (seq !== openSeq) return;
-            current = data; weekIdx = 0;
-            history.replaceState(null, '', '#' + encodeURIComponent(id));
+            current = data; current.id = id; weekIdx = 0;
             render();
         } catch (err) {
-            if (token && seq === openSeq) view.innerHTML = '<div class="note">과제를 불러오지 못했습니다. 반을 다시 검색해 주세요.</div>';
+            if (token && seq === openSeq) view.innerHTML = BACK + '<div class="note">과제를 불러오지 못했습니다. 반을 다시 골라 주세요.</div>';
         }
     }
 
     function render() {
         const w = current.weeks[weekIdx];
         $('view').innerHTML = `
-            ${$('q').value.trim() ? '<button type="button" class="back" data-back>검색 결과로</button>' : ''}
-            <div><div class="classhead"><h2>${esc(title(current))}</h2>
+            ${BACK}
+            <div><div class="classhead"><div class="headline"><h2>${esc(title(current))}</h2>${star(current.id, title(current))}</div>
             <div class="weekbar">
                 <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>이전 주</button>
                 <strong>${esc(w.label)}</strong>
@@ -215,9 +292,31 @@
                 </div>`).join('') : '<div class="note">이 주에는 아직 과제가 없습니다.</div>'}</div></div>`;
     }
 
-    $('q').addEventListener('input', search);
-    $('results').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openClass(b.dataset.id); });
-    $('view').addEventListener('click', e => { if (e.target.closest('[data-back]')) return search(); const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
+    $('q').addEventListener('input', () => { if (grade) { grade = ''; if (classes) drawChips(); } showList(); });
+    $('chips').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        grade = b.dataset.grade === grade ? '' : b.dataset.grade;
+        $('q').value = '';
+        $('chips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.grade === grade));
+        showList();
+        // 폰에서는 목록이 화면 아래에 가려지므로 학년 버튼이 맨 위에 오도록 올린다
+        if (grade) $('searchCard').scrollIntoView();
+    });
+    const onList = e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.star) return toggleStar(b.dataset.star);
+        listY = scrollY;
+        history.pushState({ fromList: true }, '', '#' + encodeURIComponent(b.dataset.id));
+        openClass(b.dataset.id);
+    };
+    $('results').addEventListener('click', onList);
+    $('favs').addEventListener('click', onList);
+    $('view').addEventListener('click', e => {
+        const st = e.target.closest('[data-star]');
+        if (st) return toggleStar(st.dataset.star);
+        if (e.target.closest('[data-back]')) return goBack(); const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
 
     if (token) start(); else startGoogle();
 
