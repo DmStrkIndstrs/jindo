@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>행당제일학원 과제 조회</title>
+<meta property="og:title" content="행당제일학원 과제 조회">
+<meta property="og:description" content="반 이름으로 이번 주 과제를 볼 수 있습니다.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+    /* 정공법 과학(JHT) 사이트와 같은 색·글꼴·카드 모양 */
+    :root { --paper:#f4f7f3; --card:#fff; --ink:#26302b; --muted:#64706a; --line:#e5ebe6; --sprout:#1f9d6b; --deep:#16875a; --soft:#e2f3ea; --ring:#bfe6d2; --sun-soft:#fdf0d6; --sun-ink:#8a5f0f; --shadow:0 10px 30px -18px rgba(31,157,107,.35); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font:400 16px/1.6 'Noto Sans KR',sans-serif; -webkit-text-size-adjust:100%;
+        background:var(--paper) radial-gradient(rgba(31,157,107,.06) 1.4px, transparent 1.4px); background-size:22px 22px; }
+    main { max-width:672px; margin:0 auto; padding:40px 16px 72px; }
+    header { text-align:center; margin-bottom:28px; }
+    .mark { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:16px; background:var(--sprout); color:#fff; transform:rotate(3deg); box-shadow:var(--shadow); margin-bottom:14px; }
+    .mark svg { width:28px; height:28px; }
+    h1 { font:400 clamp(32px,9vw,46px)/1.2 'Jua',sans-serif; margin:0; }
+    .tagline { margin:10px 0 0; font:400 19px/1.6 'Gaegu',cursive; color:var(--muted); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
+    .search { padding:26px 22px; text-align:center; }
+    .search label { display:block; font:400 21px 'Jua',sans-serif; margin-bottom:4px; }
+    .hint { color:var(--muted); font-size:14px; margin:0 0 16px; }
+    input { width:100%; font:inherit; font-size:17px; text-align:center; padding:12px 14px; border:1px solid var(--ring); border-radius:12px; background:var(--paper); color:inherit; }
+    input::placeholder { color:var(--muted); opacity:1; }
+    input:focus-visible, button:focus-visible { outline:3px solid var(--ring); outline-offset:1px; border-color:var(--sprout); }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    #results { margin-top:16px; }
+    #results h2 { font:400 17px 'Jua',sans-serif; color:var(--muted); margin:20px 4px 8px; }
+    #results button { display:flex; width:100%; min-height:52px; align-items:center; justify-content:space-between; gap:12px; text-align:left; font-weight:500; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:11px 16px; margin-bottom:8px; }
+    #results button:hover { border-color:var(--ring); background:var(--soft); }
+    #results small { font-size:12px; font-weight:700; white-space:nowrap; color:var(--sun-ink); background:var(--sun-soft); padding:3px 10px; border-radius:99px; }
+    .note { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:28px 16px; color:var(--muted); text-align:center; }
+    #view { margin-top:20px; }
+    .classhead { position:relative; overflow:hidden; padding:24px 20px 18px; margin-bottom:16px; }
+    .classhead::before { content:''; position:absolute; inset:0 0 auto; height:6px; background:var(--sprout); }
+    .classhead h2 { font:400 26px/1.3 'Jua',sans-serif; margin:0 0 14px; text-align:center; }
+    .weekbar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .weekbar strong { font:400 18px 'Jua',sans-serif; color:var(--deep); text-align:center; }
+    .weekbar button { min-height:44px; padding:0 14px; font-size:14px; font-weight:700; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:99px; }
+    .weekbar button:hover:not(:disabled) { border-color:var(--ring); color:var(--deep); }
+    .weekbar button:disabled { opacity:.4; cursor:default; }
+    .subject { padding:20px; margin-bottom:14px; }
+    .subject h3 { display:flex; align-items:center; gap:8px; margin:0 0 12px; font:400 20px 'Jua',sans-serif; }
+    .subject h3::before { content:''; width:6px; height:20px; border-radius:2px; background:var(--sprout); }
+    .day { display:grid; grid-template-columns:34px 1fr; gap:4px 12px; padding:13px 14px; background:var(--paper); border:1px solid var(--line); border-radius:12px; }
+    .day + .day { margin-top:8px; }
+    .day > b { font:400 19px 'Jua',sans-serif; color:var(--deep); }
+    .day p { margin:0; white-space:pre-line; overflow-wrap:anywhere; font-size:15px; }
+    footer { margin-top:32px; text-align:center; color:var(--muted); font-size:13px; }
+    [hidden] { display:none !important; }
+    #login p { color:var(--muted); font-size:15px; margin:0 0 18px; }
+    #login h2 { font:400 21px 'Jua',sans-serif; margin:0 0 6px; }
+    #gbtn { display:flex; justify-content:center; min-height:44px; }
+    .open { display:inline-block; padding:12px 22px; border-radius:12px; background:var(--deep); color:#fff; font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5Z"/><path d="M12 11c0-3 2.5-5.5 6.5-5.5 0 3.2-2.7 5.5-6.5 5.5Z"/></svg></span>
+        <h1>행당제일학원</h1>
+        <p class="tagline">🌱 우리 아이 반 과제</p>
+    </header>
+    <div class="card search" id="login">
+        <h2>구글 로그인 후 볼 수 있어요</h2>
+        <p id="loginText">쓰시던 구글 계정으로 로그인해 주세요.</p>
+        <div id="gbtn"></div>
+    </div>
+    <div class="card search" id="searchCard" hidden>
+    <label for="q">반 이름으로 조회</label>
+    <p class="hint" id="hint">학년, 학교, 과목 중 아는 것을 입력해 주세요.</p>
+    <input id="q" type="search" autocomplete="off" placeholder="예: 예비고2 물리, 예비중3 월수금" enterkeyhint="search">
+    </div>
+    <div id="results" aria-live="polite"></div>
+    <section id="view" hidden></section>
+    <footer>선생님이 기록한 내용이 약 10분 안에 반영됩니다. 학생 개인의 점수와 출결은 표시하지 않습니다.</footer>
+</main>
+<script>
+    const API = '__API__', CLIENT_ID = '__CLIENT_ID__';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
+    const norm = s => String(s || '').toLowerCase().replace(/[\s·]/g, '');
+    /** '예비고2 예비고2 물리B' 처럼 학년이 겹치면 한 번만 쓴다 */
+    const title = c => flat(c.name).startsWith(flat(c.grade)) ? flat(c.name) : flat(c.grade) + ' ' + flat(c.name);
+
+    let classes = null, current = null, weekIdx = 0, openSeq = 0;
+
+    let token = sessionStorage.getItem('token') || '';
+
+    async function get(c) {
+        // 본문으로 보내야 로그인 증표가 주소에 남지 않는다
+        const res = await fetch(API, { method: 'POST', body: JSON.stringify({ token, c }) });
+        const json = await res.json();
+        if (json.login) { showLogin('로그인 시간이 지났습니다. 다시 로그인해 주세요.'); throw new Error('login'); }
+        if (!json.ok) throw new Error(json.error);
+        return json;
+    }
+
+    function showLogin(text) {
+        token = ''; sessionStorage.removeItem('token');
+        $('login').hidden = false; $('searchCard').hidden = true; $('view').hidden = true; $('results').innerHTML = '';
+        if (text) $('loginText').textContent = text;
+        startGoogle();
+    }
+
+    function signedIn(credential) {
+        token = credential; sessionStorage.setItem('token', token);
+        start();
+    }
+
+    /** 카카오톡 안에서 열린 화면에서는 구글이 로그인을 막는다. 바깥 브라우저로 열도록 안내한다 */
+    function startGoogle() {
+        const ua = navigator.userAgent;
+        if (/KAKAOTALK/i.test(ua)) {
+            $('loginText').textContent = '카카오톡 안에서는 구글 로그인이 되지 않습니다. 아래 버튼으로 열어 주세요.';
+            $('gbtn').innerHTML = '<a class="open" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) + '">다른 브라우저로 열기</a>';
+            return;
+        }
+        if (/NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps/i.test(ua)) {
+            $('loginText').textContent = '이 앱 안에서는 구글 로그인이 되지 않습니다. 메뉴에서 크롬이나 사파리로 열어 주세요.';
+            return;
+        }
+        const g = window.google && google.accounts && google.accounts.id;
+        if (!g) return; // 구글 스크립트가 도착하면 onGoogleLibraryLoad 가 다시 부른다
+        g.initialize({ client_id: CLIENT_ID, callback: r => signedIn(r.credential), auto_select: true });
+        g.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko' });
+        g.prompt();
+    }
+    window.onGoogleLibraryLoad = () => { if (!token) startGoogle(); };
+
+    function start() {
+        $('login').hidden = true; $('searchCard').hidden = false;
+        loadList();
+        if (location.hash.length > 1) { try { openClass(decodeURIComponent(location.hash.slice(1))); } catch (err) { /* 잘린 주소는 무시 */ } }
+    }
+
+    async function loadList() {
+        try { classes = (await get('')).classes; }
+        catch (err) { if (!token) return; classes = null; $('results').innerHTML = '<div class="note">지금은 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</div>'; return; }
+        if ($('q').value.trim()) search();
+    }
+
+    function search() {
+        const words = $('q').value.trim().split(/\s+/).map(norm).filter(Boolean);
+        const box = $('results');
+        $('view').hidden = true;
+        openSeq++;
+        if (location.hash) history.replaceState(null, '', location.pathname);
+        if (!words.length) { box.innerHTML = ''; return; }
+        if (!classes) { box.innerHTML = '<div class="note">반을 불러오는 중입니다…</div>'; return; }
+        const hits = classes.filter(c => words.every(w => norm(c.grade + c.name).includes(w)));
+        if (!hits.length) { box.innerHTML = '<div class="note">맞는 반이 없습니다. 학년이나 과목만 넣어서 다시 찾아보세요.</div>'; return; }
+        const row = c => `<button type="button" data-id="${esc(c.id)}"><span>${esc(title(c))}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>`;
+        const now = hits.filter(c => !c.last), past = hits.filter(c => c.last);
+        box.innerHTML = now.map(row).join('') + (past.length ? `<h2>지난 반</h2>${past.map(row).join('')}` : '');
+    }
+
+    async function openClass(id) {
+        const seq = ++openSeq, view = $('view');
+        $('results').innerHTML = '';
+        view.hidden = false;
+        view.innerHTML = '<div class="note">과제를 불러오는 중입니다…</div>';
+        try {
+            const data = (await get(id)).data;
+            if (seq !== openSeq) return;
+            current = data; weekIdx = 0;
+            history.replaceState(null, '', '#' + encodeURIComponent(id));
+            render();
+        } catch (err) {
+            if (token && seq === openSeq) view.innerHTML = '<div class="note">과제를 불러오지 못했습니다. 반을 다시 검색해 주세요.</div>';
+        }
+    }
+
+    function render() {
+        const w = current.weeks[weekIdx];
+        $('view').innerHTML = `
+            <div class="card classhead"><h2>${esc(title(current))}</h2>
+            <div class="weekbar">
+                <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>◀ 이전 주</button>
+                <strong>${esc(w.label)}</strong>
+                <button type="button" data-step="-1" ${weekIdx === 0 ? 'disabled' : ''}>다음 주 ▶</button>
+            </div></div>
+            ${w.subjects.length ? w.subjects.map(s => `
+                <div class="card subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
+                    ${s.days.map(d => `<div class="day"><b>${esc(d.day)}</b><p>${esc(d['과제'])}</p></div>`).join('')}
+                </div>`).join('') : '<div class="note">이 주에는 아직 과제가 없습니다.</div>'}`;
+    }
+
+    $('q').addEventListener('input', search);
+    $('results').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openClass(b.dataset.id); });
+    $('view').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
+
+    if (token) start(); else startGoogle();
+</script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</body>
+</html>
