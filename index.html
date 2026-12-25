@@ -378,5 +378,13 @@
     })();
 </script>
 <script src="https://accounts.google.com/gsi/client" async></script>
+<!-- 방문 통계(구글 애널리틱스). 광고용 수집은 끄고, 주소에서 ?와 # 뒤(고른 반)는 빼고 보낸다 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX', { page_location: location.origin + location.pathname, allow_google_signals: false, allow_ad_personalization_signals: false });
+</script>
 </body>
 </html>
