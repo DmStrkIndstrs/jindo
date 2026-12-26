@@ -98,6 +98,23 @@
     .day[data-today] p { font-weight:600; }
     .day small { display:block; margin-bottom:2px; font-size:14px; font-weight:700; color:#5c4700; }
     .day p { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
+    /* 공지는 회색, 오늘 과제는 노랑. 색을 더 늘리지 않는다 */
+    #notice { margin-bottom:28px; padding:14px 18px; border-radius:16px; background:var(--fill); }
+    #notice h2 { margin:0 0 2px; font-size:14px; font-weight:700; color:var(--muted); }
+    #notice p { margin:0; padding:4px 0; white-space:pre-line; overflow-wrap:anywhere; }
+    #notice button { min-height:44px; margin-bottom:-10px; padding:0; border:0; background:none; color:var(--blue); font-size:15px; font-weight:500; }
+    #favs .item { flex-wrap:wrap; }
+    .todo { flex:0 0 100%; padding:0 18px 14px; }
+    .todo p { margin:0 0 6px; overflow-wrap:anywhere; white-space:pre-line; }
+    .todo p b { margin-right:6px; }
+    .todo .none { margin:0; font-size:15px; color:#5c4700; }
+    .send { min-height:44px; padding:0; border:0; background:none; color:var(--blue); font-size:15px; font-weight:600; }
+    .classhead .send { margin-top:8px; }
+    #ask { margin-top:40px; }
+    #ask h2 { margin:0 0 12px; font-size:17px; font-weight:700; }
+    #ask div { display:flex; gap:8px; }
+    #ask a { flex:1; display:grid; place-items:center; min-height:50px; border-radius:14px; background:var(--fill); color:inherit; font-weight:600; text-decoration:none; }
+    #ask a:focus-visible { outline:3px solid #6cb0f5; outline-offset:2px; }
     footer { margin-top:40px; color:var(--muted); font-size:13px; }
     ::selection { background:#ffe08a; } input { caret-color:var(--blue); }
     footer a { color:inherit; text-underline-offset:3px; }
@@ -113,6 +130,7 @@
     <p>행당제일학원</p>
 </header>
 <main>
+    <section id="notice" aria-label="학원 공지" hidden></section>
     <div class="card search" id="login">
         <h2>구글 로그인 후 볼 수 있어요</h2>
         <p id="loginText">쓰시던 구글 계정으로 로그인해 주세요.</p>
@@ -127,10 +145,15 @@
     </div>
     <div id="results" aria-live="polite"></div>
     <section id="view" hidden></section>
+    <section id="ask" hidden></section>
     <footer>선생님이 기록한 내용이 약 10분 안에 반영됩니다. 학생 개인의 점수와 출결은 표시하지 않습니다.<br><a href="privacy.html">개인정보처리방침</a></footer>
 </main>
 <script>
     const API = 'https://script.google.com/macros/s/AKfycby7WfLn41mdTdF4Ku37qyVP5qyaN_YFZg3LM6Tebm9XkrfYshGRo2fLA0wbYT8tXnM/exec', CLIENT_ID = '41955355879-m5rgdtkmqm0834rg5u274601pict7glc.apps.googleusercontent.com';
+    /** 학원 공지 시트. 누구나 읽을 수 있으므로 학생 이름이 있는 진도 시트와 따로 둔다 */
+    const NOTICE_SHEET = '1glvaEf4VZZXaK7CLI1zUROF0brdRu2mpQug4Z5Sh-uM';
+    /** 문의 연락처. 비어 있는 것은 버튼이 나오지 않는다. 예: tel '02-000-0000', kakao 'https://pf.kakao.com/…/chat' */
+    const CONTACT = { tel: '', kakao: '' };
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
@@ -155,6 +178,7 @@
     function showLogin(text) {
         token = ''; sessionStorage.removeItem('token');
         $('login').hidden = false; $('searchCard').hidden = true; $('favs').hidden = true; $('view').hidden = true; $('results').innerHTML = '';
+        drawNotices();
         if (text) $('loginText').textContent = text;
         startGoogle();
     }
@@ -226,6 +250,112 @@
         const list = favs.map(id => (classes || []).find(c => c.id === id)).filter(Boolean);
         $('favs').hidden = !list.length || !$('view').hidden;
         $('favs').innerHTML = list.length ? '<h2>즐겨찾는 반</h2>' + group('', list, title) : '';
+        list.forEach(drawTodo);
+        if (!$('favs').hidden) loadTodos();
+    }
+
+    /* 즐겨찾는 반의 오늘 과제. 한 번 받은 과제는 10분 동안 다시 묻지 않는다 */
+    const homework = new Map(), KEEP = 10 * 60 * 1000;
+    let loading = false;
+    const remember = (id, data) => homework.set(id, { data, at: Date.now() });
+
+    /** 오늘 과제만 [{ subject, text }] 로 뽑는다 */
+    function todayWork(data) {
+        const w = data.weeks[0], today = w ? todayIn(w.label) : '';
+        if (!today) return [];
+        return w.subjects.flatMap(s => s.days.filter(d => d.day === today && d['과제']).map(d => ({ subject: flat(s.subject) || '수업', text: d['과제'] })));
+    }
+
+    function drawTodo(c) {
+        const got = homework.get(c.id), go = [...$('favs').querySelectorAll('.go')].find(b => b.dataset.id === c.id);
+        if (!got || !go) return;
+        const item = go.parentNode, old = item.querySelector('.todo'), work = todayWork(got.data), box = document.createElement('div');
+        if (old) old.remove();
+        box.className = 'todo';
+        box.innerHTML = work.length ? work.map(x => `<p><b>${esc(x.subject)}</b>${esc(x.text)}</p>`).join('') + sendButton(c.id)
+            : '<p class="none">오늘 적힌 과제가 없습니다.</p>';
+        item.append(box);
+    }
+
+    /** 서버에 한꺼번에 몰리지 않게 한 반씩 차례로 받는다. 못 받은 반은 이름만 보인다 */
+    async function loadTodos() {
+        if (loading) return;
+        loading = true;
+        const tried = new Set();
+        try {
+            for (;;) {
+                if (!token || !$('view').hidden) break;
+                const id = favs.find(x => !tried.has(x) && (classes || []).some(c => c.id === x) && !(homework.has(x) && Date.now() - homework.get(x).at < KEEP));
+                if (!id) break;
+                tried.add(id);
+                try { remember(id, (await get(id)).data); } catch (err) { continue; }
+                drawTodo(classes.find(c => c.id === id));
+            }
+        } finally { loading = false; }
+    }
+
+    /* 오늘 과제 보내기. 폰의 공유 창에서 카카오톡을 고른다. 공유 창이 없으면 글을 복사한다 */
+    const SEND = '오늘 과제 카톡으로 보내기';
+    const sendButton = id => `<button type="button" class="send" data-send="${esc(id)}" aria-live="polite">${SEND}</button>`;
+
+    async function sendToday(btn) {
+        const data = homework.get(btn.dataset.send).data, now = new Date(), work = todayWork(data);
+        if (!work.length) { btn.textContent = '날짜가 바뀌었어요. 새로고침해 주세요'; return; }
+        const text = `${now.getMonth() + 1}월 ${now.getDate()}일(${'일월화수목금토'[now.getDay()]}) 오늘 과제\n${title(data)}\n\n`
+            + work.map(x => `[${x.subject}]\n${x.text}`).join('\n\n');
+        if (navigator.share) {
+            try { await navigator.share({ text }); return; }
+            catch (err) { if (err.name === 'AbortError') return; } // 부모님이 공유 창을 그냥 닫은 경우
+        }
+        try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요. 카카오톡에 붙여 넣어 주세요'; }
+        catch (err) { btn.textContent = '보내지 못했어요. 다시 눌러 주세요'; }
+        setTimeout(() => { btn.textContent = SEND; }, 3000);
+    }
+
+    /* 학원 공지. 시트의 첫 줄은 제목이고, 그 아래 A열은 내용, B열은 보여 줄 마지막 날이다 */
+    let notices = [], allNotices = false;
+
+    function parseCSV(text) {
+        const rows = [[]];
+        let field = '', quoted = false;
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (quoted) { if (c !== '"') field += c; else if (text[i + 1] === '"') { field += c; i++; } else quoted = false; }
+            else if (c === '"') quoted = true;
+            else if (c === ',' || c === '\n') { rows[rows.length - 1].push(field); field = ''; if (c === '\n') rows.push([]); }
+            else if (c !== '\r') field += c;
+        }
+        rows[rows.length - 1].push(field);
+        return rows;
+    }
+
+    /** 날짜가 지났으면 true. 비었거나 날짜로 읽을 수 없으면 계속 보여 준다 */
+    function isOver(until) {
+        const m = String(until || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/), now = new Date();
+        return !!m && m[1] * 10000 + m[2] * 100 + +m[3] < now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    }
+
+    async function loadNotices() {
+        try {
+            const res = await fetch(`https://docs.google.com/spreadsheets/d/${NOTICE_SHEET}/export?format=csv&t=${Date.now()}`);
+            if (!res.ok) return;
+            notices = parseCSV(await res.text()).slice(1).filter(r => r[0].trim() && !isOver(r[1])).map(r => r[0].trim());
+            drawNotices();
+        } catch (err) { /* 공지를 못 받아도 과제는 그대로 볼 수 있다 */ }
+    }
+
+    function drawNotices() {
+        const box = $('notice'), shown = allNotices ? notices : notices.slice(0, 2), more = notices.length - shown.length;
+        box.hidden = !notices.length || !$('view').hidden;
+        box.innerHTML = '<h2>학원 공지</h2>' + shown.map(n => `<p>${esc(n)}</p>`).join('') + (more ? `<button type="button">공지 ${more}개 더 보기</button>` : '');
+    }
+
+    function drawContact() {
+        const links = [];
+        if (CONTACT.tel) links.push(`<a href="tel:${esc(CONTACT.tel.replace(/[^\d+]/g, ''))}">전화하기</a>`);
+        if (CONTACT.kakao) links.push(`<a href="${esc(CONTACT.kakao)}" target="_blank" rel="noopener">카카오톡 상담</a>`);
+        $('ask').hidden = !links.length;
+        $('ask').innerHTML = '<h2>학원에 문의하기</h2><div>' + links.join('') + '</div>';
     }
 
     const row = (c, name) => `<div class="item"><button type="button" class="go" data-id="${esc(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>${star(c.id, title(c))}</div>`;
@@ -250,7 +380,7 @@
         const words = $('q').value.trim().split(/\s+/).map(norm).filter(Boolean), box = $('results');
         openSeq++;
         $('view').hidden = true; $('searchCard').hidden = false;
-        drawFavs();
+        drawFavs(); drawNotices();
         if (!classes) { box.innerHTML = ''; return; }
         if (!words.length) { box.innerHTML = grade ? gradeList() : ''; return; }
         const hits = classes.filter(c => words.every(w => norm(c.grade + c.name).includes(w)));
@@ -275,13 +405,14 @@
     async function openClass(id) {
         const seq = ++openSeq, view = $('view');
         $('results').innerHTML = ''; $('searchCard').hidden = true; $('favs').hidden = true;
-        view.hidden = false;
+        view.hidden = false; $('notice').hidden = true;
         view.innerHTML = BACK + '<div class="note">과제를 불러오는 중입니다…</div>';
         scrollTo(0, 0);
         try {
             const data = (await get(id)).data;
             if (seq !== openSeq) return;
             current = data; current.id = id; weekIdx = 0;
+            remember(id, data);
             render();
         } catch (err) {
             if (token && seq === openSeq) view.innerHTML = BACK + '<div class="note">과제를 불러오지 못했습니다. 반을 다시 골라 주세요.</div>';
@@ -305,7 +436,7 @@
                 <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>이전 주</button>
                 <strong>${esc(w.label)}</strong>
                 <button type="button" data-step="-1" ${weekIdx === 0 ? 'disabled' : ''}>다음 주</button>
-            </div></div><div class="lines">
+            </div>${weekIdx === 0 && todayWork(current).length ? sendButton(current.id) : ''}</div><div class="lines">
             ${w.subjects.length ? w.subjects.map(s => `
                 <div class="card subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
                     ${s.days.map(d => `<div class="day"${d.day === today ? ' data-today' : ''}><b>${esc(d.day)}</b><div>${d.day === today ? '<small>오늘</small>' : ''}<p>${esc(d['과제'])}</p></div></div>`).join('')}
@@ -327,6 +458,7 @@
         const b = e.target.closest('button');
         if (!b) return;
         if (b.dataset.star) return toggleStar(b.dataset.star);
+        if (b.dataset.send) return sendToday(b);
         listY = scrollY;
         history.pushState({ fromList: true }, '', '#' + encodeURIComponent(b.dataset.id));
         openClass(b.dataset.id);
@@ -336,8 +468,13 @@
     $('view').addEventListener('click', e => {
         const st = e.target.closest('[data-star]');
         if (st) return toggleStar(st.dataset.star);
+        const sd = e.target.closest('[data-send]');
+        if (sd) return sendToday(sd);
         if (e.target.closest('[data-back]')) return goBack(); const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
 
+    $('notice').addEventListener('click', e => { if (e.target.closest('button')) { allNotices = true; drawNotices(); } });
+    drawContact();
+    loadNotices();
     if (token) start(); else startGoogle();
 
     /* 이스터에그: 연필 친구를 누르면 반응한다. 일곱 번째마다 크게 돈다 */
