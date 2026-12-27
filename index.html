@@ -133,6 +133,33 @@
     #me #myFavs .star { padding-left:18px; border-radius:16px; font-weight:600; }
     #logout { width:100%; min-height:50px; margin-top:40px; border:0; border-radius:14px; background:var(--fill); font-weight:600; }
     #logout:hover { background:var(--line); }
+    /* 문의. 관리자에게는 받은 문의가 맨 위에, 부모님께는 보낸 문의가 보내는 칸 아래에 나온다 */
+    #inquiry label { display:block; margin:16px 0 8px; font-size:15px; font-weight:600; color:var(--muted); }
+    #inquiry input, #me textarea { width:100%; padding:12px 16px; border:0; border-radius:14px; background:var(--fill); color:inherit; font:inherit; letter-spacing:inherit; }
+    #me textarea { display:block; min-height:132px; resize:vertical; }
+    #me textarea::placeholder { color:var(--muted); opacity:1; }
+    #me textarea:focus-visible, #inquiry a:focus-visible, .post a:focus-visible, .post summary:focus-visible { outline:3px solid #6cb0f5; outline-offset:2px; }
+    .child { display:flex; align-items:center; gap:10px; }
+    .child input { flex:1; min-width:0; }
+    .child span { flex:none; font-weight:600; }
+    #inquiry .hint { margin:12px 0; }
+    #inquiry [type=submit] { width:100%; min-height:50px; border:0; border-radius:14px; background:var(--blue); color:#fff; font-weight:600; }
+    #inquiry [type=submit]:disabled { opacity:.6; cursor:default; }
+    #sent { margin:12px 0 0; font-weight:600; }
+    #sent:empty { display:none; }
+    .post { padding:16px 4px; border-top:1px solid var(--line); }
+    .post b { display:block; }
+    .post small { color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+    .post p { margin:6px 0 0; white-space:pre-line; overflow-wrap:anywhere; }
+    .post .reply { margin-top:12px; padding:12px 16px; border-radius:14px; background:var(--fill); }
+    .post .reply b { font-size:15px; }
+    .post .reply p { margin-top:2px; }
+    .post summary { display:flex; align-items:center; min-height:44px; color:var(--blue); font-size:15px; font-weight:600; cursor:pointer; list-style:none; }
+    .post summary::-webkit-details-marker { display:none; }
+    .post details button { min-height:44px; margin-top:8px; padding:0 20px; border:0; border-radius:14px; background:var(--blue); color:#fff; font-weight:600; }
+    .post details button:disabled { opacity:.6; cursor:default; }
+    .post .told:empty { display:none; }
+    #inquiry a, .post a { color:var(--blue); }
     body:has(#me:not([hidden])) #ask { display:none; }
     #ask { margin-top:40px; }
     #ask h2 { margin:0 0 12px; font-size:17px; font-weight:700; }
@@ -175,12 +202,24 @@
         <button type="button" class="back" data-back>반 목록으로</button>
         <h2>마이페이지</h2>
         <p class="who" id="who"></p>
+        <section id="inbox" hidden></section>
         <h3>즐겨찾는 반</h3>
         <div id="myFavs"></div>
         <h3 id="addTitle">반 더하기</h3>
         <p class="hint">학년을 고르고 반을 누르면 즐겨찾기에 들어갑니다.</p>
         <div class="chips" id="myChips" role="group" aria-labelledby="addTitle"></div>
         <div id="myList"></div>
+        <form id="inquiry" hidden>
+            <h3>학원에 문의하기</h3>
+            <label for="child">누구의 학부모이신가요</label>
+            <div class="child"><input id="child" maxlength="20" autocomplete="off" placeholder="학생 이름" required><span>학생 학부모</span></div>
+            <label for="ask1">문의 내용</label>
+            <textarea id="ask1" maxlength="1000" required></textarea>
+            <p class="hint">보낸 글과 답변은 보내신 분과 학원 관리자만 볼 수 있습니다. 답변을 드릴 수 있도록 학생 이름과 로그인한 이메일 주소가 함께 저장됩니다. <a href="privacy.html">자세히</a></p>
+            <button type="submit">보내기</button>
+            <p id="sent" role="status"></p>
+        </form>
+        <section id="outbox" hidden></section>
         <button type="button" id="logout">로그아웃</button>
     </section>
     <section id="ask" hidden></section>
@@ -192,6 +231,8 @@
     const NOTICE_SHEET = '1glvaEf4VZZXaK7CLI1zUROF0brdRu2mpQug4Z5Sh-uM';
     /** 학원 연락처와 소식. 비어 있는 것은 버튼이 나오지 않는다. 카카오톡 채널은 kakao: 'https://pf.kakao.com/…/chat' */
     const CONTACT = { tel: '02-2293-4747', kakao: '', blog: 'https://blog.naver.com/jeilacademy1', insta: 'https://www.instagram.com/jeilacademy_insta/' };
+    /** 문의함 주소 (apps-script/Inquiry.gs 를 배포한 주소). 비어 있으면 문의 칸이 나오지 않는다 */
+    const INQUIRY_API = 'https://script.google.com/macros/s/AKfycby9rzXLXx6RV0n5F8PplrTPvuDdLj2Iir6_gfcrjZzYdyXwrqy3zM7LZA062adk-Pn9VQ/exec';
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
@@ -212,10 +253,12 @@
         try { if (on) localStorage.setItem('loggedOut', '1'); else localStorage.removeItem('loggedOut'); } catch (err) { /* 이 화면에서만 기억한다 */ }
     }
 
-    async function get(c) {
+    const get = c => call(API, { c });
+
+    async function call(url, what) {
         // 본문으로 보내야 로그인 증표가 주소에 남지 않는다
         const mine = token;
-        const res = await fetch(API, { method: 'POST', body: JSON.stringify({ token, c }) });
+        const res = await fetch(url, { method: 'POST', body: JSON.stringify({ token, ...what }) });
         const json = await res.json();
         if (mine !== token) throw new Error('stale'); // 기다리는 사이 로그아웃했거나 다른 계정으로 바뀌었다
         if (json.login) { showLogin('로그인 시간이 지났습니다. 다시 로그인해 주세요.'); throw new Error('login'); }
@@ -239,6 +282,8 @@
         grade = myGrade = ''; $('q').value = '';
         ['view', 'favs', 'chips', 'myFavs', 'myChips', 'myList'].forEach(id => { $(id).innerHTML = ''; });
         $('who').textContent = '';
+        clearInquiry();
+        try { localStorage.removeItem('child'); } catch (err) { /* 저장이 막힌 브라우저 */ }
         history.replaceState(null, '', location.pathname + location.search);
         showLogin('로그아웃했습니다. 다시 보시려면 로그인해 주세요.');
         scrollTo(0, 0);
@@ -488,12 +533,12 @@
     let myGrade = '';
     const pickRow = (c, name) => `<div class="item"><button type="button" class="star" data-star="${esc(c.id)}" aria-pressed="${favs.includes(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}${STAR}</button></div>`;
 
-    /** 지금 로그인한 이메일. 화면에만 보여 주고 저장하거나 보내지 않는다 */
-    function email() {
+    /** 로그인 증표에 적힌 내용. 화면에 보여 주는 데에만 쓰고, 믿어도 되는지는 서버가 구글에 확인한다 */
+    function me() {
         try {
             const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-            return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0)))).email || '';
-        } catch (err) { return ''; }
+            return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0))));
+        } catch (err) { return {}; }
     }
 
     function openMe() {
@@ -501,9 +546,96 @@
         ['view', 'searchCard', 'favs', 'notice', 'meBar'].forEach(id => { $(id).hidden = true; });
         $('results').innerHTML = '';
         $('me').hidden = false;
-        $('who').textContent = email() ? email() + ' 계정으로 보고 있습니다' : '';
+        $('who').textContent = me().email ? me().email + ' 계정으로 보고 있습니다' : '';
         drawMe();
+        openInquiry();
         scrollTo(0, 0);
+    }
+
+    /* 문의. 학생 이름은 이 기기에 적어 두되, 적은 계정으로 로그인했을 때만 꺼내고 로그아웃하면 지운다 */
+    let writer = '', sending = false, posts = [], postSeq = 0;
+
+    function clearInquiry() {
+        writer = '';
+        $('child').value = ''; $('ask1').value = ''; $('sent').textContent = '';
+        postSeq++;
+        ['inbox', 'outbox'].forEach(id => { $(id).hidden = true; $(id).innerHTML = ''; });
+    }
+
+    function openInquiry() {
+        $('inquiry').hidden = !INQUIRY_API;
+        if (!INQUIRY_API) return;
+        const sub = me().sub || '';
+        if (writer !== sub) { // 로그인 시간이 지나 다시 로그인한 사람이 같은 계정이면 쓰던 글을 그대로 둔다
+            clearInquiry();
+            writer = sub;
+            try { const c = JSON.parse(localStorage.getItem('child')); if (sub && c && c.sub === sub) $('child').value = c.name; } catch (err) { /* 저장이 막힌 브라우저 */ }
+        }
+        $('sent').textContent = '';
+        loadPosts();
+    }
+
+    /** 관리자인지는 서버가 정한다. 관리자가 아니면 자기가 보낸 글만 온다 */
+    async function loadPosts() {
+        const seq = ++postSeq;
+        let got;
+        try { got = await call(INQUIRY_API, { action: 'list' }); }
+        catch (err) {
+            if (!token || seq !== postSeq || !$('inbox').hidden || !$('outbox').hidden) return; // 이미 보이던 글은 그대로 둔다
+            $('outbox').hidden = false;
+            $('outbox').innerHTML = '<h3>보낸 문의</h3><p class="hint">지금은 불러올 수 없습니다. 잠시 뒤 다시 열어 주세요.</p>';
+            return;
+        }
+        if (seq !== postSeq) return; // 그 사이 답변을 보냈거나 다시 불렀다
+        posts = got.posts;
+        drawPosts(got.admin);
+    }
+
+    function drawPosts(admin) {
+        const box = $(admin ? 'inbox' : 'outbox'), other = $(admin ? 'outbox' : 'inbox');
+        const drafts = new Map([...box.querySelectorAll('details[open]')].map(d => [d.dataset.id, d.querySelector('textarea').value]));
+        other.hidden = true; other.innerHTML = '';
+        box.hidden = !admin && !posts.length;
+        box.innerHTML = `<h3>${admin ? '받은 문의' : '보낸 문의'}</h3>` + (posts.map(p => postHtml(p, admin)).join('') || '<p class="hint">아직 받은 문의가 없습니다.</p>');
+        box.querySelectorAll('details').forEach(d => { if (drafts.has(d.dataset.id)) { d.open = true; d.querySelector('textarea').value = drafts.get(d.dataset.id); } });
+    }
+
+    const postHtml = (p, admin) => `<article class="post"><b>${esc(p.from)}</b><small>${esc(p.at)}${admin ? ` · <a href="mailto:${esc(encodeURIComponent(p.email))}">${esc(p.email)}</a>` : p.reply ? '' : ' · 답변 전'}</small><p>${esc(p.text)}</p>`
+        + (p.reply ? `<div class="reply"><b>학원 답변</b><small>${esc(p.replyAt)}</small><p>${esc(p.reply)}</p></div>` : '')
+        + (admin && p.id ? `<details data-id="${esc(p.id)}"><summary>${p.reply ? '답변 고치기' : '답변하기'}</summary><textarea maxlength="1000" aria-label="${esc(p.from)}님께 답변">${esc(p.reply)}</textarea><button type="button" data-reply>답변 보내기</button><p class="told" role="status"></p></details>` : '') + '</article>';
+
+    async function sendReply(btn) {
+        const d = btn.closest('details'), id = d.dataset.id, text = d.querySelector('textarea').value.trim(), say = d.querySelector('.told');
+        if (!text) { say.textContent = '답변을 적어 주세요.'; return; }
+        btn.disabled = true; say.textContent = '보내는 중입니다…';
+        try {
+            const got = await call(INQUIRY_API, { action: 'reply', id, text });
+            const p = posts.find(x => x.id === id);
+            postSeq++; // 답변 전에 부른 목록이 늦게 와서 덮어쓰지 않게 한다
+            if (p) { p.reply = text; p.replyAt = got.replyAt; }
+            const now = [...$('inbox').querySelectorAll('details')].find(x => x.dataset.id === id);
+            if (now) now.open = false;
+            drawPosts(true);
+        } catch (err) {
+            if (token && err.message !== 'stale') say.textContent = /[가-힣]/.test(err.message) ? err.message + '.' : '보내지 못했습니다. 다시 눌러 주세요.';
+        } finally { btn.disabled = false; }
+    }
+
+    async function sendInquiry() {
+        if (sending) return;
+        const btn = $('inquiry').querySelector('[type=submit]'), name = flat($('child').value), text = $('ask1').value.trim(), by = me().sub;
+        if (!/^[가-힣A-Za-z ,·]+$/.test(name)) { $('sent').textContent = '학생 이름을 한글이나 영문으로 적어 주세요.'; return $('child').focus(); }
+        if (!text) { $('sent').textContent = '문의 내용을 적어 주세요.'; return $('ask1').focus(); }
+        sending = btn.disabled = true; $('sent').textContent = '보내는 중입니다…';
+        try {
+            await call(INQUIRY_API, { action: 'send', student: name, text });
+            try { localStorage.setItem('child', JSON.stringify({ sub: by, name })); } catch (err) { /* 다음에 다시 적으면 된다 */ }
+            if ($('ask1').value.trim() === text) $('ask1').value = '';
+            $('sent').textContent = `${name} 학생 학부모님의 문의를 보냈습니다.`;
+            loadPosts();
+        } catch (err) {
+            if (token && err.message !== 'stale') $('sent').textContent = /[가-힣]/.test(err.message) ? err.message + '.' : '보내지 못했습니다. 쓴 글은 그대로 있으니 다시 눌러 주세요.';
+        } finally { sending = btn.disabled = false; }
     }
 
     function drawMyFavs() {
@@ -602,6 +734,7 @@
         const b = e.target.closest('button');
         if (!b) return;
         if (b.id === 'logout') return logout();
+        if (b.dataset.reply !== undefined) return sendReply(b);
         if (b.dataset.back !== undefined) return goBack();
         if (b.dataset.grade) { myGrade = b.dataset.grade === myGrade ? '' : b.dataset.grade; return drawMe(); }
         if (!b.dataset.star) return;
@@ -610,6 +743,8 @@
         toggleStar(b.dataset.star); drawMyFavs();
         if (b.isConnected) scrollBy(0, b.getBoundingClientRect().top - y);
     });
+
+    $('inquiry').addEventListener('submit', e => { e.preventDefault(); sendInquiry(); });
 
     $('notice').addEventListener('click', e => { if (e.target.closest('button')) { allNotices = true; drawNotices(); } });
     drawContact();
