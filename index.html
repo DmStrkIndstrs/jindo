@@ -29,12 +29,12 @@
     .logo { display:block; width:56px; height:56px; border-radius:50%; background:#fff; }
     h1 { grid-column:1; grid-row:3; margin:2px 0 0; font-weight:800; font-size:clamp(34px,10.5vw,48px); line-height:1.12; letter-spacing:-.04em; }
     /* 반을 열면 머리띠를 줄여 과제가 먼저 보이게 한다 */
-    body:has(#view:not([hidden])) header { padding-top:10px; }
-    body:has(#view:not([hidden])) .pal { height:72px; }
-    body:has(#view:not([hidden])) h1 { font-size:22px; letter-spacing:-.03em; }
-    body:has(#view:not([hidden])) header p { font-size:13px; }
-    body:has(#view:not([hidden])) .logo { width:36px; height:36px; }
-    body:has(#view:not([hidden])) main { padding-top:12px; }
+    body:has(.sub:not([hidden])) header { padding-top:10px; }
+    body:has(.sub:not([hidden])) .pal { height:72px; }
+    body:has(.sub:not([hidden])) h1 { font-size:22px; letter-spacing:-.03em; }
+    body:has(.sub:not([hidden])) header p { font-size:13px; }
+    body:has(.sub:not([hidden])) .logo { width:36px; height:36px; }
+    body:has(.sub:not([hidden])) main { padding-top:12px; }
     #login { padding:12px 4px; }
     #login h2 { font-weight:700; font-size:22px; letter-spacing:-.02em; margin:0 0 4px; }
     #login p { color:var(--muted); font-size:16px; margin:0 0 20px; }
@@ -112,6 +112,24 @@
     .todo .none { margin:0; font-size:15px; color:#5c4700; }
     .send { min-height:44px; padding:0; border:0; background:none; color:var(--blue); font-size:15px; font-weight:600; }
     .classhead .send { margin-top:8px; }
+    /* 마이페이지. 반을 누르면 열리지 않고 별만 켜지고 꺼진다 */
+    #meBar { display:flex; justify-content:flex-end; margin:-16px 0 4px; }
+    #meBar button { min-height:44px; padding:0; border:0; background:none; color:var(--blue); font-size:15px; font-weight:600; }
+    #me { overflow-anchor:none; }
+    #me h2 { margin:0; font-size:30px; font-weight:800; line-height:1.25; letter-spacing:-.03em; }
+    #me h3 { margin:32px 0 4px; font-size:20px; font-weight:700; letter-spacing:-.02em; }
+    #me .who { margin:4px 0 0; color:var(--muted); font-size:15px; overflow-wrap:anywhere; }
+    #me .group h2, #myList h2 { margin:22px 0 4px; font-size:17px; font-weight:700; letter-spacing:-.01em; }
+    #me .group .star { display:flex; flex:1; width:100%; min-height:54px; gap:10px; padding:10px 14px 10px 4px; text-align:left; font-weight:500; border-radius:0; }
+    #me .star span { flex:1; min-width:0; }
+    #me .star small { color:var(--muted); font-size:14px; white-space:nowrap; }
+    #myList { margin-top:12px; }
+    #myFavs .group { display:grid; gap:8px; border:0; }
+    #myFavs .item { border:0; border-radius:16px; background:var(--sun-soft); }
+    #me #myFavs .star { padding-left:18px; border-radius:16px; font-weight:600; }
+    #logout { width:100%; min-height:50px; margin-top:40px; border:0; border-radius:14px; background:var(--fill); font-weight:600; }
+    #logout:hover { background:var(--line); }
+    body:has(#me:not([hidden])) #ask { display:none; }
     #ask { margin-top:40px; }
     #ask h2 { margin:0 0 12px; font-size:17px; font-weight:700; }
     #ask div { display:flex; flex-wrap:wrap; gap:8px; }
@@ -133,6 +151,7 @@
     <p><img class="logo" src="logo.webp" alt="" width="56" height="56">행당제일학원</p>
 </header>
 <main>
+    <div id="meBar" hidden><button type="button">마이페이지</button></div>
     <section id="notice" aria-label="학원 공지" hidden></section>
     <div class="card search" id="login">
         <h2>구글 로그인 후 볼 수 있어요</h2>
@@ -147,7 +166,19 @@
     <input id="q" type="search" autocomplete="off" placeholder="예: 예비고2 물리, 예비중3 월수금" enterkeyhint="search">
     </div>
     <div id="results" aria-live="polite"></div>
-    <section id="view" hidden></section>
+    <section id="view" class="sub" hidden></section>
+    <section id="me" class="sub" hidden>
+        <button type="button" class="back" data-back>반 목록으로</button>
+        <h2>마이페이지</h2>
+        <p class="who" id="who"></p>
+        <h3>즐겨찾는 반</h3>
+        <div id="myFavs"></div>
+        <h3 id="addTitle">반 더하기</h3>
+        <p class="hint">학년을 고르고 반을 누르면 즐겨찾기에 들어갑니다.</p>
+        <div class="chips" id="myChips" role="group" aria-labelledby="addTitle"></div>
+        <div id="myList"></div>
+        <button type="button" id="logout">로그아웃</button>
+    </section>
     <section id="ask" hidden></section>
     <footer>선생님이 기록한 내용이 약 10분 안에 반영됩니다. 학생 개인의 점수와 출결은 표시하지 않습니다.<br><a href="privacy.html">개인정보처리방침</a></footer>
 </main>
@@ -169,10 +200,20 @@
 
     let token = sessionStorage.getItem('token') || '';
 
+    /* 로그아웃한 기기라는 표시. 구글의 자동 로그인 막기는 길어야 하루라서, 다시 직접 로그인할 때까지 우리가 기억한다 */
+    let loggedOut = false;
+    try { loggedOut = localStorage.getItem('loggedOut') === '1'; } catch (err) { /* 저장이 막힌 브라우저 */ }
+    function setLoggedOut(on) {
+        loggedOut = on;
+        try { if (on) localStorage.setItem('loggedOut', '1'); else localStorage.removeItem('loggedOut'); } catch (err) { /* 이 화면에서만 기억한다 */ }
+    }
+
     async function get(c) {
         // 본문으로 보내야 로그인 증표가 주소에 남지 않는다
+        const mine = token;
         const res = await fetch(API, { method: 'POST', body: JSON.stringify({ token, c }) });
         const json = await res.json();
+        if (mine !== token) throw new Error('stale'); // 기다리는 사이 로그아웃했거나 다른 계정으로 바뀌었다
         if (json.login) { showLogin('로그인 시간이 지났습니다. 다시 로그인해 주세요.'); throw new Error('login'); }
         if (!json.ok) throw new Error(json.error);
         return json;
@@ -181,12 +222,38 @@
     function showLogin(text) {
         token = ''; sessionStorage.removeItem('token');
         $('login').hidden = false; $('searchCard').hidden = true; $('favs').hidden = true; $('view').hidden = true; $('results').innerHTML = '';
+        $('me').hidden = true; $('meBar').hidden = true;
         drawNotices();
         if (text) $('loginText').textContent = text;
         startGoogle();
     }
 
+    /** 받아 둔 과제까지 지우고 로그인 화면으로 돌아간다. 즐겨찾기는 기기에 남긴다 */
+    function endSession() {
+        openSeq++;
+        classes = null; current = null; homework.clear();
+        grade = myGrade = ''; $('q').value = '';
+        ['view', 'favs', 'chips', 'myFavs', 'myChips', 'myList'].forEach(id => { $(id).innerHTML = ''; });
+        $('who').textContent = '';
+        history.replaceState(null, '', location.pathname + location.search);
+        showLogin('로그아웃했습니다. 다시 보시려면 로그인해 주세요.');
+        scrollTo(0, 0);
+    }
+
+    function logout() {
+        setLoggedOut(true);
+        if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+        endSession();
+    }
+    // 다른 탭에 열어 둔 알림장도 함께 로그아웃한다
+    window.addEventListener('storage', e => {
+        if (e.key !== 'loggedOut') return;
+        loggedOut = e.newValue === '1';
+        if (loggedOut && token) endSession();
+    });
+
     function signedIn(credential) {
+        setLoggedOut(false);
         token = credential; sessionStorage.setItem('token', token);
         start();
     }
@@ -206,29 +273,33 @@
         }
         const g = window.google && google.accounts && google.accounts.id;
         if (!g) return; // 구글 스크립트가 도착하면 onGoogleLibraryLoad 가 다시 부른다
-        g.initialize({ client_id: CLIENT_ID, callback: r => signedIn(r.credential), auto_select: true });
+        g.initialize({ client_id: CLIENT_ID, callback: r => signedIn(r.credential), auto_select: !loggedOut });
         g.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko' });
-        g.prompt();
+        if (!loggedOut) g.prompt(); // 로그아웃한 뒤에는 버튼을 직접 눌러야만 로그인된다
     }
     window.onGoogleLibraryLoad = () => { if (!token) startGoogle(); };
 
     function start() {
         $('login').hidden = true; $('searchCard').hidden = false;
+        $('meBar').hidden = false;
         loadList();
-        if (hashId()) openClass(hashId());
+        if (hashId()) openHash();
     }
 
     async function loadList() {
         try { classes = (await get('')).classes; }
-        catch (err) { if (!token) return; classes = null; $('chips').innerHTML = '<p class="hint">지금은 반을 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</p>'; return; }
+        catch (err) { if (!token || err.message === 'stale') return; classes = null; $('chips').innerHTML = '<p class="hint">지금은 반을 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</p>'; return; }
         drawChips();
-        if ($('view').hidden) showList();
+        if (!$('me').hidden) drawMe(); else if (atHome()) showList();
     }
 
     /** 초 → 예비중 → 중 → 예비고 → 고 → 그 밖의 순서 */
     const gradeRank = g => { const m = g.match(/^(초|예비중|중|예비고|고)(\d)/); return m ? ['초', '예비중', '중', '예비고', '고'].indexOf(m[1]) * 10 + +m[2] : 99; };
     const byGrade = (a, b) => gradeRank(a) - gradeRank(b);
     const gradesOf = list => [...new Set(list.map(c => flat(c.grade)))].sort(byGrade);
+
+    /** 반이나 마이페이지를 열지 않은 첫 화면인지 */
+    const atHome = () => $('view').hidden && $('me').hidden;
 
     function drawChips() {
         const names = gradesOf(classes.filter(c => !c.last)).concat(classes.some(c => c.last) ? PAST : []);
@@ -240,7 +311,8 @@
     let favs = [];
     try { favs = JSON.parse(localStorage.getItem('favs')) || []; } catch (err) { /* 저장이 막힌 브라우저 */ }
     if (!Array.isArray(favs)) favs = [];
-    const star = (id, name) => `<button type="button" class="star" data-star="${esc(id)}" aria-pressed="${favs.includes(id)}" aria-label="${esc(name)} 즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.300 2.700 5.500 6 .9-4.350 4.230 1.030 6L12 17.100l-5.380 2.830 1.030-6L3.300 9.700l6-.9Z"/></svg></button>`;
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.300 2.700 5.500 6 .9-4.350 4.230 1.030 6L12 17.100l-5.380 2.830 1.030-6L3.300 9.700l6-.9Z"/></svg>';
+    const star = (id, name) => `<button type="button" class="star" data-star="${esc(id)}" aria-pressed="${favs.includes(id)}" aria-label="${esc(name)} 즐겨찾기">${STAR}</button>`;
 
     function toggleStar(id) {
         favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
@@ -249,9 +321,11 @@
         drawFavs();
     }
 
+    const favClasses = () => favs.map(id => (classes || []).find(c => c.id === id)).filter(Boolean);
+
     function drawFavs() {
-        const list = favs.map(id => (classes || []).find(c => c.id === id)).filter(Boolean);
-        $('favs').hidden = !list.length || !$('view').hidden;
+        const list = favClasses();
+        $('favs').hidden = !list.length || !atHome();
         $('favs').innerHTML = list.length ? '<h2>즐겨찾는 반</h2>' + group('', list, title) : '';
         list.forEach(drawTodo);
         if (!$('favs').hidden) loadTodos();
@@ -287,7 +361,7 @@
         const tried = new Set();
         try {
             for (;;) {
-                if (!token || !$('view').hidden) break;
+                if (!token || !atHome()) break;
                 const id = favs.find(x => !tried.has(x) && (classes || []).some(c => c.id === x) && !(homework.has(x) && Date.now() - homework.get(x).at < KEEP));
                 if (!id) break;
                 tried.add(id);
@@ -349,7 +423,7 @@
 
     function drawNotices() {
         const box = $('notice'), shown = allNotices ? notices : notices.slice(0, 2), more = notices.length - shown.length;
-        box.hidden = !notices.length || !$('view').hidden;
+        box.hidden = !notices.length || !atHome();
         box.innerHTML = '<h2>학원 공지</h2>' + shown.map(n => `<p>${esc(n)}</p>`).join('') + (more ? `<button type="button">공지 ${more}개 더 보기</button>` : '');
     }
 
@@ -361,31 +435,31 @@
         $('ask').innerHTML = '<h2>학원 연락처와 소식</h2><div>' + links.join('') + '</div>';
     }
 
-    const row = (c, name) => `<div class="item"><button type="button" class="go" data-id="${esc(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>${star(c.id, title(c))}</div>`;
-    const group = (head, list, name) => list.length ? (head ? `<h2>${esc(head)}</h2>` : '') + `<div class="group">${list.map(c => row(c, name(c))).join('')}</div>` : '';
+    const openRow = (c, name) => `<div class="item"><button type="button" class="go" data-id="${esc(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>${star(c.id, title(c))}</div>`;
+    const group = (head, list, name, row = openRow) => list.length ? (head ? `<h2>${esc(head)}</h2>` : '') + `<div class="group">${list.map(c => row(c, name(c))).join('')}</div>` : '';
 
     /** 고른 학년의 반. 반이 많은 학년은 과목별로 묶는다 */
-    function gradeList() {
+    function gradeList(grade, row) {
         if (grade === PAST) {
             const past = classes.filter(c => c.last);
-            return gradesOf(past).map(g => group(g, past.filter(c => flat(c.grade) === g), title)).join('');
+            return gradesOf(past).map(g => group(g, past.filter(c => flat(c.grade) === g), title, row)).join('');
         }
         const list = classes.filter(c => !c.last && flat(c.grade) === grade);
         const short = c => { const n = flat(c.name); return n.startsWith(grade) && flat(n.slice(grade.length)) || n; };
-        if (list.length <= 10) return group('', list, short);
+        if (list.length <= 10) return group('', list, short, row);
         const kinds = new Map();
         list.forEach(c => { const k = (short(c).match(/^[가-힣]+/) || [''])[0]; kinds.set(k, (kinds.get(k) || []).concat(c)); });
         const many = [...kinds].filter(([k, l]) => k && l.length > 1), rest = [...kinds].filter(([k, l]) => !k || l.length < 2).flatMap(([, l]) => l);
-        return many.map(([k, l]) => group(k, l, short)).join('') + group('그 밖의 과목', rest, short);
+        return many.map(([k, l]) => group(k, l, short, row)).join('') + group('그 밖의 과목', rest, short, row);
     }
 
     function showList() {
         const words = $('q').value.trim().split(/\s+/).map(norm).filter(Boolean), box = $('results');
         openSeq++;
-        $('view').hidden = true; $('searchCard').hidden = false;
+        $('view').hidden = true; $('me').hidden = true; $('searchCard').hidden = false; $('meBar').hidden = false;
         drawFavs(); drawNotices();
         if (!classes) { box.innerHTML = ''; return; }
-        if (!words.length) { box.innerHTML = grade ? gradeList() : ''; return; }
+        if (!words.length) { box.innerHTML = grade ? gradeList(grade) : ''; return; }
         const hits = classes.filter(c => words.every(w => norm(c.grade + c.name).includes(w)));
         box.innerHTML = hits.length ? group('', hits.filter(c => !c.last), title) + group(PAST, hits.filter(c => c.last), title)
             : '<div class="note">맞는 반이 없습니다. 위에서 학년을 골라 찾아보세요.</div>';
@@ -400,14 +474,53 @@
     const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (err) { return ''; } };
     window.addEventListener('popstate', () => {
         if (!token) return;
-        if (hashId()) return openClass(hashId());
+        if (hashId()) return openHash();
         showList(); scrollTo(0, listY);
     });
+    /** 주소의 # 뒤가 me 이면 마이페이지, 아니면 반 이름이다 (반은 늘 'mid|학년|반' 꼴이라 겹치지 않는다) */
+    const openHash = () => hashId() === 'me' ? openMe() : openClass(hashId());
+
+    /* 마이페이지 */
+    let myGrade = '';
+    const pickRow = (c, name) => `<div class="item"><button type="button" class="star" data-star="${esc(c.id)}" aria-pressed="${favs.includes(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}${STAR}</button></div>`;
+
+    /** 지금 로그인한 이메일. 화면에만 보여 주고 저장하거나 보내지 않는다 */
+    function email() {
+        try {
+            const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0)))).email || '';
+        } catch (err) { return ''; }
+    }
+
+    function openMe() {
+        openSeq++;
+        ['view', 'searchCard', 'favs', 'notice', 'meBar'].forEach(id => { $(id).hidden = true; });
+        $('results').innerHTML = '';
+        $('me').hidden = false;
+        $('who').textContent = email() ? email() + ' 계정으로 보고 있습니다' : '';
+        drawMe();
+        scrollTo(0, 0);
+    }
+
+    function drawMyFavs() {
+        const list = favClasses();
+        $('myFavs').innerHTML = list.length ? group('', list, title, pickRow)
+            : `<p class="hint">${classes ? '아직 없습니다. 아래에서 반을 골라 주세요.' : '반을 불러오는 중입니다…'}</p>`;
+    }
+
+    function drawMe() {
+        drawMyFavs();
+        const names = gradesOf((classes || []).filter(c => !c.last));
+        if (!names.includes(myGrade)) myGrade = '';
+        $('myChips').innerHTML = names.map(g => `<button type="button" data-grade="${esc(g)}" aria-pressed="${g === myGrade}">${esc(g)}</button>`).join('');
+        $('myList').innerHTML = myGrade ? gradeList(myGrade, pickRow) : '';
+    }
+
     const BACK = '<button type="button" class="back" data-back>반 목록으로</button>';
 
     async function openClass(id) {
         const seq = ++openSeq, view = $('view');
-        $('results').innerHTML = ''; $('searchCard').hidden = true; $('favs').hidden = true;
+        $('results').innerHTML = ''; $('searchCard').hidden = true; $('favs').hidden = true; $('me').hidden = true; $('meBar').hidden = true;
         view.hidden = false; $('notice').hidden = true;
         view.innerHTML = BACK + '<div class="note">과제를 불러오는 중입니다…</div>';
         scrollTo(0, 0);
@@ -474,6 +587,25 @@
         const sd = e.target.closest('[data-send]');
         if (sd) return sendToday(sd);
         if (e.target.closest('[data-back]')) return goBack(); const b = e.target.closest('button[data-step]'); if (b) { weekIdx += +b.dataset.step; render(); } });
+
+    $('meBar').addEventListener('click', e => {
+        if (!e.target.closest('button')) return;
+        listY = scrollY;
+        history.pushState({ fromList: true }, '', '#me');
+        openMe();
+    });
+    $('me').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.id === 'logout') return logout();
+        if (b.dataset.back !== undefined) return goBack();
+        if (b.dataset.grade) { myGrade = b.dataset.grade === myGrade ? '' : b.dataset.grade; return drawMe(); }
+        if (!b.dataset.star) return;
+        // 위쪽 즐겨찾기가 늘거나 줄어도 누르던 반이 손가락 밑에서 움직이지 않게 한다
+        const y = b.getBoundingClientRect().top;
+        toggleStar(b.dataset.star); drawMyFavs();
+        if (b.isConnected) scrollBy(0, b.getBoundingClientRect().top - y);
+    });
 
     $('notice').addEventListener('click', e => { if (e.target.closest('button')) { allNotices = true; drawNotices(); } });
     drawContact();
