@@ -25,13 +25,15 @@
     .say { position:absolute; right:calc(100% + 6px); top:0; z-index:1; padding:7px 14px; border-radius:16px; background:#1d1d1f; color:#fff; font-size:14px; font-weight:600; white-space:nowrap; opacity:0; scale:.7; transform-origin:100% 50%; transition:opacity .18s, scale .28s cubic-bezier(.16,1,.3,1); pointer-events:none; }
     .say.on { opacity:1; scale:1; }
     .bit { position:absolute; left:50%; top:45%; width:9px; height:9px; border-radius:3px; pointer-events:none; }
-    header p { grid-column:1; grid-row:2; margin:0; font-size:15px; font-weight:600; color:#5c4700; }
+    header p { grid-column:1; grid-row:2; margin:0; display:flex; align-items:center; gap:10px; font-size:15px; font-weight:600; color:#5c4700; }
+    .logo { display:block; width:56px; height:56px; border-radius:50%; background:#fff; }
     h1 { grid-column:1; grid-row:3; margin:2px 0 0; font-weight:800; font-size:clamp(34px,10.5vw,48px); line-height:1.12; letter-spacing:-.04em; }
     /* 반을 열면 머리띠를 줄여 과제가 먼저 보이게 한다 */
     body:has(#view:not([hidden])) header { padding-top:10px; }
     body:has(#view:not([hidden])) .pal { height:72px; }
     body:has(#view:not([hidden])) h1 { font-size:22px; letter-spacing:-.03em; }
     body:has(#view:not([hidden])) header p { font-size:13px; }
+    body:has(#view:not([hidden])) .logo { width:36px; height:36px; }
     body:has(#view:not([hidden])) main { padding-top:12px; }
     #login { padding:12px 4px; }
     #login h2 { font-weight:700; font-size:22px; letter-spacing:-.02em; margin:0 0 4px; }
@@ -112,8 +114,9 @@
     .classhead .send { margin-top:8px; }
     #ask { margin-top:40px; }
     #ask h2 { margin:0 0 12px; font-size:17px; font-weight:700; }
-    #ask div { display:flex; gap:8px; }
-    #ask a { flex:1; display:grid; place-items:center; min-height:50px; border-radius:14px; background:var(--fill); color:inherit; font-weight:600; text-decoration:none; }
+    #ask div { display:flex; flex-wrap:wrap; gap:8px; }
+    #ask a { flex:1 1 40%; display:grid; place-items:center; min-height:50px; border-radius:14px; background:var(--fill); color:inherit; font-weight:600; text-decoration:none; }
+    #ask a.tel { flex-basis:100%; }
     #ask a:focus-visible { outline:3px solid #6cb0f5; outline-offset:2px; }
     footer { margin-top:40px; color:var(--muted); font-size:13px; }
     ::selection { background:#ffe08a; } input { caret-color:var(--blue); }
@@ -127,7 +130,7 @@
     <!-- 연필 친구 -->
     <button class="palbtn" id="pal" type="button" aria-label="연필 친구"><span class="say" id="say" aria-live="polite"></span><img class="pal" src="pal.webp" alt="" width="87" height="150"></button>
     <h1>과제 알림장</h1>
-    <p>행당제일학원</p>
+    <p><img class="logo" src="logo.webp" alt="" width="56" height="56">행당제일학원</p>
 </header>
 <main>
     <section id="notice" aria-label="학원 공지" hidden></section>
@@ -152,8 +155,8 @@
     const API = 'https://script.google.com/macros/s/AKfycby7WfLn41mdTdF4Ku37qyVP5qyaN_YFZg3LM6Tebm9XkrfYshGRo2fLA0wbYT8tXnM/exec', CLIENT_ID = '41955355879-m5rgdtkmqm0834rg5u274601pict7glc.apps.googleusercontent.com';
     /** 학원 공지 시트. 누구나 읽을 수 있으므로 학생 이름이 있는 진도 시트와 따로 둔다 */
     const NOTICE_SHEET = '1glvaEf4VZZXaK7CLI1zUROF0brdRu2mpQug4Z5Sh-uM';
-    /** 문의 연락처. 비어 있는 것은 버튼이 나오지 않는다. 예: tel '02-000-0000', kakao 'https://pf.kakao.com/…/chat' */
-    const CONTACT = { tel: '', kakao: '' };
+    /** 학원 연락처와 소식. 비어 있는 것은 버튼이 나오지 않는다. 카카오톡 채널은 kakao: 'https://pf.kakao.com/…/chat' */
+    const CONTACT = { tel: '02-2293-4747', kakao: '', blog: 'https://blog.naver.com/jeilacademy1/224195494198', insta: 'https://www.instagram.com/jeilacademy_insta/' };
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
@@ -351,11 +354,11 @@
     }
 
     function drawContact() {
-        const links = [];
-        if (CONTACT.tel) links.push(`<a href="tel:${esc(CONTACT.tel.replace(/[^\d+]/g, ''))}">전화하기</a>`);
-        if (CONTACT.kakao) links.push(`<a href="${esc(CONTACT.kakao)}" target="_blank" rel="noopener">카카오톡 상담</a>`);
+        const links = [], out = (url, name) => { if (url) links.push(`<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>`); };
+        if (CONTACT.tel) links.push(`<a class="tel" href="tel:${esc(CONTACT.tel.replace(/[^\d+]/g, ''))}">전화하기 ${esc(CONTACT.tel)}</a>`);
+        out(CONTACT.kakao, '카카오톡 상담'); out(CONTACT.blog, '학원 블로그'); out(CONTACT.insta, '인스타그램');
         $('ask').hidden = !links.length;
-        $('ask').innerHTML = '<h2>학원에 문의하기</h2><div>' + links.join('') + '</div>';
+        $('ask').innerHTML = '<h2>학원 연락처와 소식</h2><div>' + links.join('') + '</div>';
     }
 
     const row = (c, name) => `<div class="item"><button type="button" class="go" data-id="${esc(c.id)}"><span>${esc(name)}</span>${c.last ? `<small>${esc(c.last)}까지</small>` : ''}</button>${star(c.id, title(c))}</div>`;
