@@ -232,7 +232,7 @@
     /** 학원 연락처와 소식. 비어 있는 것은 버튼이 나오지 않는다. 카카오톡 채널은 kakao: 'https://pf.kakao.com/…/chat' */
     const CONTACT = { tel: '02-2293-4747', kakao: '', blog: 'https://blog.naver.com/jeilacademy1', insta: 'https://www.instagram.com/jeilacademy_insta/' };
     /** 문의함 주소 (apps-script/Inquiry.gs 를 배포한 주소). 비어 있으면 문의 칸이 나오지 않는다 */
-    const INQUIRY_API = '';
+    const INQUIRY_API = 'https://script.google.com/macros/s/AKfycby9rzXLXx6RV0n5F8PplrTPvuDdLj2Iir6_gfcrjZzYdyXwrqy3zM7LZA062adk-Pn9VQ/exec';
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
