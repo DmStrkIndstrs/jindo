@@ -15,6 +15,7 @@
  */
 const CLIENT_ID = '41955355879-m5rgdtkmqm0834rg5u274601pict7glc.apps.googleusercontent.com';
 const POSTS = '문의', ADMINS = '관리자';
+const PAGE = 'https://dmstrkindstrs.github.io/jindo/#me';
 const MAX_NAME = 20, MAX_TEXT = 1000, MAX_PER_HOUR = 10, LIST_ROWS = 200, OWN_ROWS = 30;
 /** '문의' 탭의 칸 순서 */
 const AT = 0, FROM = 1, TEXT = 2, EMAIL = 3, REPLY = 4, REPLY_AT = 5, ID = 6, COLS = 7;
@@ -68,7 +69,20 @@ function send(email, body) {
 
   tab(POSTS).appendRow([now(), student + ' 학생 학부모', text, email, '', '', Utilities.getUuid()].map(literal));
   cache.put(key, String(sent + 1), 3600);
+  try { mailAdmins(); } catch (err) { console.error(err); } // 메일을 못 보내도 문의는 이미 저장되었다
   return { ok: true };
+}
+
+/** 메일은 폰 알림 화면에도 뜨므로 학생 이름과 문의 내용은 넣지 않는다 */
+function mailAdmins() {
+  const to = admins();
+  if (to.length) MailApp.sendEmail(to.join(','), '[과제 알림장] 새 문의가 왔습니다',
+    '학부모님이 새 문의를 보냈습니다.\n아래 주소에서 관리자 계정으로 로그인하면 내용을 보고 답변할 수 있습니다.\n\n' + PAGE);
+}
+
+/** 편집기에서 직접 실행해 메일 권한을 허용하고, 알림 메일이 오는지 시험한다 */
+function testMail() {
+  mailAdmins();
 }
 
 const now = function () { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'); };
@@ -106,10 +120,13 @@ function reply(email, body) {
   return { ok: true, replyAt: when };
 }
 
-function isAdmin(email) {
+function admins() {
   const sheet = tab(ADMINS), last = sheet.getLastRow();
-  if (last < 2) return false;
-  return sheet.getRange(2, 1, last - 1, 1).getDisplayValues().some(function (r) { return plain(r[0]) === email; });
+  return last < 2 ? [] : sheet.getRange(2, 1, last - 1, 1).getDisplayValues().map(function (r) { return plain(r[0]); }).filter(Boolean);
+}
+
+function isAdmin(email) {
+  return admins().indexOf(email) !== -1;
 }
 
 function tab(name) {
