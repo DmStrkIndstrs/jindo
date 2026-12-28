@@ -34,7 +34,7 @@
     .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
     .note { border-radius:20px; background:var(--card); box-shadow:var(--shadow); padding:44px 20px; color:var(--muted); text-align:center; }
     /* 그림 글자. 글자색을 따라간다 */
-    :is(.send, #ask a, .weekbar button, .calbar button, #favs .go span, #results .go)::before, :is(#favs .go span, #results .go, .weekbar button, .calbar button)::after { flex:none; width:20px; height:20px; background:currentColor; -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
+    :is(.send, #ask a, .calbar button, #favs .go span, #results .go)::before, :is(#favs .go span, #results .go, .calbar button)::after { flex:none; width:20px; height:20px; background:currentColor; -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
 
     /* 머리. 첫 화면에서는 연필 친구가 책 위에 서 있고, 반이나 마이페이지를 열면 한 줄로 줄어든다 */
     header { max-width:640px; margin:0 auto; padding:12px 20px 0; display:grid; grid-template-columns:minmax(0,1fr) 142px; }
@@ -68,7 +68,7 @@
     body:has(.sub:not([hidden])) .say { right:calc(100% + 6px); }
 
     /* 흰 카드 */
-    #notice, #login, #searchCard, .group, .fold, .subject, #inquiry, .post { border-radius:20px; background:var(--card); box-shadow:var(--shadow); }
+    #notice, #login, #searchCard, .group, .fold, .date, #inquiry, .post { border-radius:20px; background:var(--card); box-shadow:var(--shadow); }
     #notice { margin-bottom:28px; padding:16px 20px; }
     #notice h2 { margin:0 0 2px; font-size:14px; letter-spacing:-.01em; color:var(--navy); }
     #notice p { margin:0; padding:3px 0; white-space:pre-line; overflow-wrap:anywhere; }
@@ -108,7 +108,7 @@
     .star:active svg { scale:.8; }
     .star[aria-pressed=true] svg { fill:var(--navy); stroke:var(--navy); }
 
-    /* 즐겨찾는 반과 오늘 과제. 첫 화면에서 가장 먼저 읽히는 곳이다 */
+    /* 즐겨찾는 반과 최근 과제. 첫 화면에서 가장 먼저 읽히는 곳이다 */
     #favs { margin-bottom:32px; }
     #favs h2 { margin:0 4px 12px; }
     #favs h3 { margin:20px 4px 8px; font-size:16px; font-weight:700; color:var(--navy); }
@@ -123,6 +123,10 @@
     .todo p { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:start; margin:0 0 10px; overflow-wrap:anywhere; white-space:pre-line; }
     .todo p b { margin-top:2px; padding:1px 9px; border-radius:8px; background:var(--tint); color:var(--navy); font-size:14px; line-height:22px; }
     .todo p.none { display:block; margin:0; font-size:15px; color:var(--muted); }
+    .todo h4 { margin:0 0 8px; font-size:15px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+    .todo p + h4 { margin-top:16px; }
+    .todo .told { display:block; margin:8px 0 0; font-size:15px; }
+    .todo .told:empty { display:none; }
     .send { --i:var(--i-chat); display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:0 16px; border:0; border-radius:14px; background:var(--tint); color:var(--navy); font-size:15px; font-weight:600; }
     .send::before { content:''; }
     .send:hover { background:#dce0f5; }
@@ -136,15 +140,13 @@
     .headline .star { margin:-5px -8px 0 0; }
     .headline .star svg { width:28px; height:28px; }
     :is(.classhead, #me) h2 { font-size:30px; font-weight:800; line-height:1.25; letter-spacing:-.04em; }
-    .weekbar { display:flex; align-items:center; justify-content:space-between; gap:4px; border-radius:16px; background:var(--card); box-shadow:var(--shadow); padding:5px; }
-    .weekbar strong { font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    :is(.weekbar, .calbar) button { --i:var(--i-next); display:inline-flex; align-items:center; gap:2px; min-height:46px; padding:0 10px; white-space:nowrap; font-size:15px; font-weight:600; color:var(--navy); background:none; border:0; border-radius:12px; }
-    :is(.weekbar, .calbar) button::before, :is(.weekbar, .calbar) button::after { width:15px; height:15px; }
-    :is(.weekbar, .calbar) button:first-child::before { content:''; transform:scaleX(-1); }
-    :is(.weekbar, .calbar) button:last-child::after { content:''; }
-    :is(.weekbar, .calbar) button:hover:not(:disabled) { background:var(--fill); }
-    :is(.weekbar, .calbar) button:disabled { color:#85879a; cursor:default; opacity:.7; }
-    .tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .calbar button { --i:var(--i-next); display:inline-flex; align-items:center; gap:2px; min-height:46px; padding:0 10px; white-space:nowrap; font-size:15px; font-weight:600; color:var(--navy); background:none; border:0; border-radius:12px; }
+    .calbar button::before, .calbar button::after { width:15px; height:15px; }
+    .calbar button:first-child::before { content:''; transform:scaleX(-1); }
+    .calbar button:last-child::after { content:''; }
+    .calbar button:hover:not(:disabled) { background:var(--fill); }
+    .calbar button:disabled { color:#85879a; cursor:default; opacity:.7; }
+    .tools { display:flex; flex-wrap:wrap; gap:8px; }
     .tools .send { flex:1 1 auto; padding:0 12px; }
     #calBtn { --i:var(--i-cal); }
     #calBtn[aria-expanded=true] { background:var(--navy); color:#fff; }
@@ -157,24 +159,25 @@
     .days span { color:var(--muted); opacity:.75; }
     .days button { background:var(--tint); color:var(--navy); font-weight:700; }
     .days button[aria-pressed=true] { background:var(--navy); color:#fff; }
-    .subject { margin-bottom:16px; padding:20px 20px 8px; }
-    .subject h3 { margin:0 0 6px; color:var(--navy); font-size:21px; font-weight:800; letter-spacing:-.03em; }
-    .day { display:grid; grid-template-columns:34px minmax(0,1fr); gap:14px; align-items:start; padding:14px 0; }
-    .day + .day { border-top:1px solid var(--line); }
-    .day > b { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--fill); color:var(--muted); font-size:15px; font-weight:700; }
-    .day > div { padding-top:3px; }
-    .day p { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
-    .day small { display:block; font-size:14px; font-weight:700; }
-    /* 오늘 과제만 남색으로 채운다. 달력에서 고른 날은 테두리만 두른다 */
-    .day:is([data-today], [data-picked]) { margin:6px -10px 10px; padding:16px 10px; border:0; border-radius:16px; }
-    .day:is([data-today], [data-picked]) + .day { border-top:0; }
-    .day[data-today] { background:var(--navy); color:#fff; }
-    .day[data-today] > b { background:#fff; color:var(--navy); }
-    .day[data-today] p { font-weight:600; }
-    .day[data-today] small { color:#cdd1f5; }
-    .day[data-picked] { box-shadow:inset 0 0 0 2px var(--navy); }
-    .day[data-picked] > b { background:var(--tint); color:var(--navy); }
-    .day[data-picked] small { color:var(--navy); }
+    /* 하루치 과제가 카드 한 장이다. 가장 최근 수업만 남색으로 채우고, 달력에서 고른 날은 테두리만 두른다 */
+    .date { margin-bottom:16px; padding:20px 20px 8px; scroll-margin:16px; }
+    .date h3 { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0 0 4px; color:var(--navy); font-size:21px; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    .date h3 small { padding:1px 10px; border-radius:99px; background:var(--tint); font-size:14px; font-weight:700; line-height:24px; letter-spacing:-.012em; }
+    .work { padding:14px 0; }
+    .work + .work { border-top:1px solid var(--line); }
+    .work b { font-size:15px; font-weight:700; color:var(--muted); }
+    .work p { margin:2px 0 0; white-space:pre-line; overflow-wrap:anywhere; }
+    .date[data-latest] { background:var(--navy); color:#fff; }
+    .date[data-latest] h3 { color:#fff; }
+    .date[data-latest] h3 small { background:#fff; color:var(--navy); }
+    .date[data-latest] .work { border-color:rgba(255,255,255,.2); }
+    .date[data-latest] .work b { color:#cdd1f5; }
+    .date[data-picked]:not([data-latest]) { box-shadow:inset 0 0 0 2px var(--navy); }
+    #more { width:100%; }
+    #more::before { content:none; }
+    .note .send { margin-top:14px; }
+    .note .told { margin:10px 0 0; font-size:15px; }
+    .note .told:empty { display:none; }
 
     /* 마이페이지. 반을 누르면 열리지 않고 별만 켜지고 꺼진다 */
     #me { overflow-anchor:none; }
@@ -263,16 +266,13 @@
     /* 큰 글씨. 로그인 칸은 구글이 그린 버튼이 있어서 키우지 않는다 */
     .big main > *:not(#login) { zoom:1.25; }
     .big #meBar button { font-size:17px; padding:0 11px; }
-    .big .weekbar { gap:0; }
-    .big .weekbar button { padding:0 4px; }
     @media (max-width:380px) {
         .brand { gap:4px; font-size:14px; } .logo { width:48px; height:48px; }
         #meBar { gap:4px; } #meBar button, .big #meBar button { padding:0 9px; font-size:14px; }
         header { grid-template-columns:minmax(0,1fr) 120px; } .palbtn { padding-bottom:52px; } .palbtn::before { bottom:47px; } .pal { height:108px; }
-        .weekbar strong { font-size:17px; } .weekbar button { padding:0 6px; }
-        .big .weekbar button { font-size:14px; } .big :is(.weekbar, .calbar) strong { font-size:15px; }
-        .big :is(.weekbar, .calbar) button { padding:0 3px; }
-        .big :is(.weekbar, .calbar) button::before, .big :is(.weekbar, .calbar) button::after { width:11px; }
+        .big .calbar button { font-size:14px; } .big .calbar strong { font-size:15px; }
+        .big .calbar button { padding:0 3px; }
+        .big .calbar button::before, .big .calbar button::after { width:11px; }
     }
     [hidden] { display:none !important; }
     @media (prefers-reduced-motion:reduce) { .pal { animation:none; } }
@@ -349,7 +349,7 @@
     const title = c => flat(c.name).startsWith(flat(c.grade)) ? flat(c.name) : flat(c.grade) + ' ' + flat(c.name);
 
     const PAST = '지난 반';
-    let classes = null, current = null, weekIdx = 0, openSeq = 0, grade = '', listY = 0;
+    let classes = null, current = null, shown = 0, openSeq = 0, grade = '', listY = 0;
 
     let token = sessionStorage.getItem('token') || '';
 
@@ -509,26 +509,59 @@
         if (!$('favs').hidden) loadTodos();
     }
 
-    /* 즐겨찾는 반의 오늘 과제. 한 번 받은 과제는 10분 동안 다시 묻지 않는다 */
+    /* 즐겨찾는 반의 최근 과제. 한 번 받은 과제는 10분 동안 다시 묻지 않는다 */
     const homework = new Map(), KEEP = 10 * 60 * 1000;
     let loading = false;
     const remember = (id, data) => homework.set(id, { data, at: Date.now() });
 
-    /** 오늘 과제만 [{ subject, text }] 로 뽑는다 */
-    function todayWork(data) {
-        const w = data.weeks[0], today = w ? todayIn(w.label) : '';
-        if (!today) return [];
-        return w.subjects.flatMap(s => s.days.filter(d => d.day === today && d['과제']).map(d => ({ subject: flat(s.subject) || '수업', text: d['과제'] })));
+    const dayKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    const keyDate = k => new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100);
+    const dateText = k => { const d = keyDate(k); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; };
+    const daysApart = (a, b) => Math.round((keyDate(a) - keyDate(b)) / 864e5);
+
+    /** 과제가 있는 날을 최신순으로 [{ key, items: [{ subject, text, from }] }] 로 준다.
+        시트의 주차에는 연도가 없으므로 최신 주부터 거슬러 가며 연도를 붙인다. 미리 적어 둔 과제는 그 수업 날이 되어야 나온다 */
+    function workDays(data) {
+        const found = new Map(), today = dayKey(new Date());
+        // 한 반에 같은 과목 선생님이 둘이면 누구 과제인지 이름만으로는 알 수 없으므로, 그 과목은 주마다 줄을 따로 센다
+        const twice = new Set(data.weeks.flatMap(w => w.subjects.map(s => flat(s.subject)).filter((n, i, all) => all.indexOf(n) !== i)));
+        let last = new Date();
+        data.weeks.forEach((w, week) => {
+            const m = w.label.match(/(\d+)\s*\/\s*(\d+)/);
+            if (!m) return;
+            let start = new Date(last.getFullYear(), m[1] - 1, +m[2]);
+            if (start > last) start = new Date(last.getFullYear() - 1, m[1] - 1, +m[2]);
+            last = start;
+            w.subjects.forEach((s, line) => s.days.forEach(d => {
+                const at = '일월화수목금토'.indexOf(d.day);
+                if (at < 0 || !d['과제']) return;
+                const key = dayKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + (at - start.getDay() + 7) % 7));
+                if (key > today) return;
+                if (!found.has(key)) found.set(key, []);
+                found.get(key).push({ subject: flat(s.subject) || '수업', text: d['과제'], from: twice.has(flat(s.subject)) ? week + '-' + line : flat(s.subject) });
+            }));
+        });
+        return [...found].sort((a, b) => b[0] - a[0]).map(([key, items]) => ({ key, items }));
+    }
+
+    /** 과목(선생님)마다 가장 최근 수업의 과제만 남긴다. 마지막 수업보다 한 주 넘게 앞선 것은 뺀다 */
+    function latestWork(data) {
+        const days = workDays(data), seen = new Set();
+        return days.filter(d => daysApart(days[0].key, d.key) < 7).map(d => {
+            const items = d.items.filter(x => !seen.has(x.from));
+            items.forEach(x => seen.add(x.from));
+            return { key: d.key, items };
+        }).filter(d => d.items.length);
     }
 
     function drawTodo(c) {
         const got = homework.get(c.id), go = [...$('favs').querySelectorAll('.go')].find(b => b.dataset.id === c.id);
         if (!got || !go) return;
-        const item = go.parentNode, old = item.querySelector('.todo'), work = todayWork(got.data), box = document.createElement('div');
+        const item = go.parentNode, old = item.querySelector('.todo'), work = latestWork(got.data), box = document.createElement('div');
         if (old) old.remove();
         box.className = 'todo';
-        box.innerHTML = work.length ? work.map(x => `<p><b>${esc(x.subject)}</b>${esc(x.text)}</p>`).join('') + sendButton(c.id)
-            : '<p class="none">오늘 적힌 과제가 없습니다.</p>';
+        box.innerHTML = work.length ? work.map(d => `<h4>${dateText(d.key)} 과제</h4>` + d.items.map(x => `<p><b>${esc(x.subject)}</b>${esc(x.text)}</p>`).join('')).join('') + sendButton(c.id)
+            : '<p class="none">아직 올라온 과제가 없습니다.</p>' + askButton(c.id);
         item.append(box);
     }
 
@@ -549,15 +582,13 @@
         } finally { loading = false; }
     }
 
-    /* 오늘 과제 보내기. 폰의 공유 창에서 카카오톡을 고른다. 공유 창이 없으면 글을 복사한다 */
-    const SEND = '오늘 과제 카톡으로 보내기';
+    /* 최근 과제 보내기. 폰의 공유 창에서 카카오톡을 고른다. 공유 창이 없으면 글을 복사한다 */
+    const SEND = '최근 과제 카톡으로 보내기';
     const sendButton = id => `<button type="button" class="send" data-send="${esc(id)}" aria-live="polite">${SEND}</button>`;
 
-    async function sendToday(btn) {
-        const data = homework.get(btn.dataset.send).data, now = new Date(), work = todayWork(data);
-        if (!work.length) { btn.textContent = '날짜가 바뀌었어요. 새로고침해 주세요'; return; }
-        const text = `${now.getMonth() + 1}월 ${now.getDate()}일(${'일월화수목금토'[now.getDay()]}) 오늘 과제\n${title(data)}\n\n`
-            + work.map(x => `[${x.subject}]\n${x.text}`).join('\n\n');
+    async function sendWork(btn) {
+        const data = homework.get(btn.dataset.send).data;
+        const text = title(data) + '\n\n' + latestWork(data).map(d => `${dateText(d.key)} 과제\n\n` + d.items.map(x => `[${x.subject}]\n${x.text}`).join('\n\n')).join('\n\n');
         if (navigator.share) {
             try { await navigator.share({ text }); return; }
             catch (err) { if (err.name === 'AbortError') return; } // 부모님이 공유 창을 그냥 닫은 경우
@@ -565,6 +596,21 @@
         try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요. 카카오톡에 붙여 넣어 주세요'; }
         catch (err) { btn.textContent = '보내지 못했어요. 다시 눌러 주세요'; }
         setTimeout(() => { btn.textContent = SEND; }, 3000);
+    }
+
+    /* 과제가 하나도 없는 반의 과제 문의. 누르면 그 반 담당 선생님께 메일이 간다. 누가 눌렀는지는 보내지 않는다 */
+    const askButton = id => INQUIRY_API ? `<button type="button" class="send" data-ask="${esc(id)}">과제 문의하기</button><p class="told" role="status"></p>` : '';
+
+    async function askWork(btn) {
+        const say = btn.parentNode.querySelector('.told');
+        btn.disabled = true; say.textContent = '보내는 중입니다…';
+        try {
+            await call(INQUIRY_API, { action: 'homework', c: btn.dataset.ask });
+            say.textContent = '담당 선생님께 알렸습니다. 과제가 올라오면 여기에 보입니다.';
+        } catch (err) {
+            btn.disabled = false;
+            say.textContent = `보내지 못했습니다. 다시 누르시거나 학원(${CONTACT.tel})으로 전화해 주세요.`;
+        }
     }
 
     /* 학원 공지. 시트의 첫 줄은 제목이고, 그 아래 A열은 내용, B열은 보여 줄 마지막 날이다 */
@@ -831,7 +877,7 @@
         try {
             const data = (await get(id)).data;
             if (seq !== openSeq) return;
-            current = data; current.id = id; weekIdx = 0; calMonth = picked = null;
+            current = data; current.id = id; calMonth = picked = null; shown = 0;
             remember(id, data);
             render();
         } catch (err) {
@@ -839,87 +885,56 @@
         }
     }
 
-    /** 오늘이 이 주차('12/21~12/27') 안이면 오늘 요일을, 아니면 빈 값을 준다 */
-    function todayIn(label) {
-        const m = label.match(/(\d+)\s*\/\s*(\d+)\s*[~\-]\s*(\d+)\s*\/\s*(\d+)/);
-        if (!m) return '';
-        const now = new Date(), n = (now.getMonth() + 1) * 100 + now.getDate(), a = m[1] * 100 + +m[2], b = m[3] * 100 + +m[4];
-        return (a <= b ? n >= a && n <= b : n >= a || n <= b) ? '일월화수목금토'[now.getDay()] : '';
-    }
-
-    /* 날짜로 지난 과제 찾기. 주차에는 연도가 없으므로 최신 주부터 거슬러 가며 연도를 붙인다 */
+    /* 날짜로 지난 과제 찾기 */
     let calMonth = null, picked = null;
-    const dayKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-
-    /** 과제가 있는 날 → { week, day } */
-    function workDays(data) {
-        const found = new Map();
-        let last = new Date();
-        data.weeks.forEach((w, week) => {
-            const m = w.label.match(/(\d+)\s*\/\s*(\d+)/);
-            if (!m) return;
-            let start = new Date(last.getFullYear(), m[1] - 1, +m[2]);
-            if (start > last) start = new Date(last.getFullYear() - 1, m[1] - 1, +m[2]);
-            last = start;
-            w.subjects.forEach(s => s.days.forEach(d => {
-                const at = '일월화수목금토'.indexOf(d.day);
-                if (at < 0 || !d['과제']) return;
-                found.set(dayKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + (at - start.getDay() + 7) % 7)), { week, day: d.day });
-            }));
-        });
-        return found;
-    }
 
     function drawCal() {
         const box = $('cal');
         box.hidden = !calMonth;
         $('calBtn').setAttribute('aria-expanded', !!calMonth);
         if (!calMonth) { box.innerHTML = ''; return; }
-        const work = workDays(current), keys = [...work.keys()], y = calMonth.getFullYear(), m = calMonth.getMonth(), month = y * 100 + m + 1;
+        const keys = workDays(current).map(d => d.key), y = calMonth.getFullYear(), m = calMonth.getMonth(), month = y * 100 + m + 1;
         const has = f => keys.some(k => f(Math.floor(k / 100)));
         let days = '<i></i>'.repeat(calMonth.getDay());
         for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
             const k = month * 100 + d;
-            days += work.has(k) ? `<button type="button" data-date="${k}" aria-label="${m + 1}월 ${d}일 과제 보기" aria-pressed="${!!picked && picked.key === k}">${d}</button>` : `<span>${d}</span>`;
+            days += keys.includes(k) ? `<button type="button" data-date="${k}" aria-label="${m + 1}월 ${d}일 과제 보기" aria-pressed="${picked === k}">${d}</button>` : `<span>${d}</span>`;
         }
         box.innerHTML = `<div class="calbar"><button type="button" data-month="-1" ${has(k => k < month) ? '' : 'disabled'}>이전 달</button><strong aria-live="polite">${y}년 ${m + 1}월</strong>`
             + `<button type="button" data-month="1" ${has(k => k > month) ? '' : 'disabled'}>다음 달</button></div>`
             + `<div class="days">${[...'일월화수목금토'].map(d => `<i>${d}</i>`).join('')}${days}</div>`;
     }
 
-    /** 처음 열 때는 보고 있는 주의 달을, 그 주에 과제가 없으면 가장 최근에 과제가 있는 달을 보여 준다 */
+    /** 처음 열 때는 가장 최근에 과제가 있는 달을 보여 준다 */
     function toggleCal() {
-        if (calMonth) calMonth = null;
-        else {
-            const work = [...workDays(current)].sort((a, b) => b[0] - a[0]), k = (work.find(([, x]) => x.week === weekIdx) || work[0])[0];
-            calMonth = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, 1);
-        }
+        const at = keyDate(picked || workDays(current)[0].key);
+        calMonth = calMonth ? null : new Date(at.getFullYear(), at.getMonth(), 1);
         drawCal();
     }
 
     function pickDate(key) {
-        const to = workDays(current).get(key);
-        picked = { key, ...to }; weekIdx = to.week; calMonth = null;
+        picked = key; calMonth = null;
+        shown = Math.max(shown, workDays(current).findIndex(d => d.key === key) + 1);
         render();
-        const row = $('view').querySelector('[data-picked], [data-today]');
-        if (row) row.scrollIntoView({ block: 'center' });
+        $('view').querySelector('[data-picked]').scrollIntoView();
     }
 
+    const MORE = 6;
+
     function render() {
-        const w = current.weeks[weekIdx], today = weekIdx === 0 ? todayIn(w.label) : '';
-        const chosen = picked && picked.week === weekIdx ? picked.day : '', chosenDate = chosen && `${Math.floor(picked.key / 100) % 100}월 ${picked.key % 100}일`;
+        const days = workDays(current), today = dayKey(new Date());
+        // 처음에는 마지막 수업부터 한 주 치를 보여 준다. 요일마다 과목이 달라도 과목별 최근 과제가 모두 들어온다
+        if (!shown) shown = days.filter(d => daysApart(days[0].key, d.key) < 7).length;
+        const card = (d, i) => `
+                <article class="card date"${i ? '' : ' data-latest'}${d.key === picked ? ' data-picked' : ''}><h3>${dateText(d.key)}${i ? '' : `<small>${d.key === today ? '오늘 수업 과제' : '지난 수업 과제'}</small>`}</h3>
+                    ${d.items.map(x => `<div class="work"><b>${esc(x.subject)}</b><p>${esc(x.text)}</p></div>`).join('')}
+                </article>`;
         $('view').innerHTML = `
             ${BACK}
             <div><div class="classhead"><div class="headline"><h2>${esc(title(current))}</h2>${star(current.id, title(current))}</div>
-            <div class="weekbar">
-                <button type="button" data-step="1" ${weekIdx >= current.weeks.length - 1 ? 'disabled' : ''}>이전 주</button>
-                <strong>${esc(w.label)}</strong>
-                <button type="button" data-step="-1" ${weekIdx === 0 ? 'disabled' : ''}>다음 주</button>
-            </div><div class="tools">${workDays(current).size ? '<button type="button" class="send" id="calBtn" aria-controls="cal" aria-expanded="false">날짜로 찾기</button>' : ''}${weekIdx === 0 && todayWork(current).length ? sendButton(current.id) : ''}</div><div id="cal" hidden></div></div><div class="lines">
-            ${w.subjects.length ? w.subjects.map(s => `
-                <div class="card subject"><h3>${esc(flat(s.subject) || '수업')}</h3>
-                    ${s.days.map(d => `<div class="day"${d.day === today ? ' data-today' : d.day === chosen ? ' data-picked' : ''}><b>${esc(d.day)}</b><div>${d.day === today ? '<small>오늘</small>' : d.day === chosen ? `<small>${chosenDate}</small>` : ''}<p>${esc(d['과제'])}</p></div></div>`).join('')}
-                </div>`).join('') : '<div class="note">이 주에는 아직 과제가 없습니다.</div>'}</div></div>`;
+            ${days.length ? `<div class="tools"><button type="button" class="send" id="calBtn" aria-controls="cal" aria-expanded="false">날짜로 찾기</button>${sendButton(current.id)}</div><div id="cal" hidden></div>` : ''}</div><div class="lines">
+            ${days.length ? days.slice(0, shown).map(card).join('') + (days.length > shown ? '<button type="button" class="send" id="more">이전 과제 더 보기</button>' : '')
+                : `<div class="note">아직 올라온 과제가 없습니다.<br>${askButton(current.id)}</div>`}</div></div>`;
     }
 
     $('q').addEventListener('input', () => { if (grade) { grade = ''; if (classes) drawChips(); } showList(); });
@@ -937,7 +952,8 @@
         const b = e.target.closest('button');
         if (!b) return;
         if (b.dataset.star) return toggleStar(b.dataset.star);
-        if (b.dataset.send) return sendToday(b);
+        if (b.dataset.send) return sendWork(b);
+        if (b.dataset.ask) return askWork(b);
         listY = scrollY;
         history.pushState({ fromList: true }, '', '#' + encodeURIComponent(b.dataset.id));
         openClass(b.dataset.id);
@@ -948,11 +964,19 @@
         const st = e.target.closest('[data-star]');
         if (st) return toggleStar(st.dataset.star);
         const sd = e.target.closest('[data-send]');
-        if (sd) return sendToday(sd);
+        if (sd) return sendWork(sd);
         if (e.target.closest('[data-back]')) return goBack();
         const b = e.target.closest('button');
         if (!b) return;
+        if (b.dataset.ask) return askWork(b);
         if (b.id === 'calBtn') return toggleCal();
+        if (b.id === 'more') {
+            const from = shown;
+            shown += MORE; render();
+            // 다시 그려도 새로 나온 첫 날짜부터 이어서 읽게 한다
+            const next = $('view').querySelectorAll('.date')[from];
+            next.tabIndex = -1; return next.focus({ preventScroll: true });
+        }
         if (b.dataset.date) return pickDate(+b.dataset.date);
         if (b.dataset.month) {
             calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +b.dataset.month, 1);
@@ -961,7 +985,6 @@
             const same = $('cal').querySelector(`[data-month="${b.dataset.month}"]`);
             return (same.disabled ? $('calBtn') : same).focus({ preventScroll: true });
         }
-        if (b.dataset.step) { weekIdx += +b.dataset.step; calMonth = picked = null; render(); }
     });
 
     $('meBar').addEventListener('click', e => {
