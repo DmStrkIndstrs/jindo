@@ -1,0 +1,12 @@
+{
+  "name": "행당제일학원 과제 알림장",
+  "short_name": "과제 알림장",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}
