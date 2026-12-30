@@ -17,7 +17,7 @@
 <style>
     /* 로고의 남색 한 가지로 맞춘다. 옅은 남색 바탕 위에 흰 카드를 올리고, 진한 남색(--navy)은 제목·누르는 글자·고른 것·오늘 과제에만 쓴다.
        별은 로고의 작은 별과 같은 모양이다. 노랑은 연필 친구에게만 남긴다 */
-    :root { --bg:#f3f4fb; --card:#fff; --ink:#1b1b2b; --muted:#5d5f74; --line:#e6e8f2; --navy:#14127f; --blue:var(--navy); --fill:#f3f4fb; --tint:#e8eaf8; --focus:#6cb0f5;
+    :root { --bg:#f3f4fb; --card:#fff; --ink:#1b1b2b; --muted:#5d5f74; --line:#e6e8f2; --navy:#14127f; --blue:var(--navy); --fill:#f3f4fb; --tint:#e8eaf8; --focus:#6cb0f5; --ease:cubic-bezier(.23,1,.32,1);
         --shadow:0 1px 2px rgba(20,18,127,.05), 0 10px 28px -10px rgba(20,18,127,.12);
         --i-phone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.500 3.500h3l1.700 4.300-2 1.600a12 12 0 0 0 6.400 6.400l1.600-2 4.300 1.700v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 3.500 5.700a2 2 0 0 1 2-2.200Z'/%3E%3C/svg%3E");
         --i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4c5 0 9 3.100 9 7.200s-4 7.200-9 7.200c-.8 0-1.600-.1-2.300-.2L5.500 21l.6-4.200C4.200 15.500 3 13.500 3 11.200 3 7.100 7 4 12 4Z'/%3E%3C/svg%3E");
@@ -26,9 +26,14 @@
         --i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.500' y='5' width='17' height='15.500' rx='3'/%3E%3Cpath d='M3.500 10h17M8 2.800V6.500M16 2.800V6.500'/%3E%3C/svg%3E");
         --i-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E"); }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:linear-gradient(#dfe3f6, var(--bg)) 0 0 / 100% 380px no-repeat var(--bg); color:var(--ink); font:400 17px/1.55 'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; letter-spacing:-.012em; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; word-break:keep-all; }
+    body { margin:0; min-height:100vh; background:linear-gradient(#dfe3f6, var(--bg)) 0 0 / 100% 380px no-repeat var(--bg); color:var(--ink); font:400 17px/1.55 'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; letter-spacing:-.012em; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; word-break:keep-all; text-wrap:pretty; }
     button { font:inherit; color:inherit; cursor:pointer; letter-spacing:inherit; }
     :is(a, button, input, textarea, summary):focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    /* 손가락이 닿는 순간 눌린 것이 보이게 한다 */
+    button, summary, #ask a, .open { touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+    :is(.send, .chips button, .tags button, .days button, .calbar button, #meBar button, #ask a, .open, #logout, #me [type=submit], .post details button) { transition:scale .16s var(--ease), background-color .15s; }
+    :is(.send, .chips button, .tags button, .days button, .calbar button, #meBar button, #ask a, .open, #logout, #me [type=submit], .post details button):active:not(:disabled) { scale:.97; }
+    :is(.go, .back, summary, #notice button):active { opacity:.55; }
     main { max-width:640px; margin:0 auto; padding:0 16px 64px; }
     h2 { margin:0; font-size:20px; font-weight:700; letter-spacing:-.025em; }
     .hint { color:var(--muted); font-size:15px; margin:0 0 14px; }
@@ -43,10 +48,10 @@
     .logo { display:block; width:56px; height:56px; margin-left:-6px; mix-blend-mode:multiply; }
     #meBar { justify-self:end; display:flex; align-items:center; gap:6px; }
     #meBar button { min-height:44px; padding:0 13px; border:0; border-radius:99px; background:rgba(255,255,255,.72); color:var(--navy); font-size:15px; font-weight:600; white-space:nowrap; }
-    #meBar button:hover { background:#fff; }
+    @media (hover:hover) and (pointer:fine) { #meBar button:hover { background:#fff; } }
     .hero { grid-column:1; grid-row:2; align-self:center; padding:4px 0 20px; }
     #date { margin:0 0 2px; font-size:16px; font-weight:600; color:var(--navy); opacity:.78; }
-    h1 { margin:0; color:var(--navy); font-weight:800; font-size:clamp(34px,10.8vw,50px); line-height:1.14; letter-spacing:-.045em; white-space:nowrap; }
+    h1 { margin:0; color:var(--navy); font-weight:800; font-size:clamp(34px,10.8vw,50px); line-height:1.14; letter-spacing:-.04em; white-space:nowrap; }
     .palbtn { position:relative; isolation:isolate; grid-column:2; grid-row:2; justify-self:end; display:block; width:100%; padding:0 0 62px; border:0; background:none; border-radius:40px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
     .books { position:absolute; left:0; bottom:0; z-index:-2; width:100%; height:auto; filter:drop-shadow(0 10px 10px rgba(20,18,127,.16)); pointer-events:none; }
     .pal { display:block; width:auto; position:relative; height:124px; margin:0 auto; transform-origin:50% 100%; animation:hello 1.2s cubic-bezier(.3,0,.2,1) .3s 1; transition:scale .16s; -webkit-touch-callout:none; pointer-events:none; }
@@ -84,8 +89,8 @@
     .search label { display:block; margin:22px 0 8px; font-size:15px; font-weight:600; color:var(--muted); }
     .chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px; }
     .chips .hint { grid-column:1 / -1; margin:0; }
-    .chips button { min-height:52px; padding:0 6px; border:0; border-radius:14px; background:var(--fill); font-weight:600; transition:background-color .15s; }
-    .chips button:hover { background:var(--tint); }
+    .chips button { min-height:52px; padding:0 6px; border:0; border-radius:14px; background:var(--fill); font-weight:600; }
+    @media (hover:hover) and (pointer:fine) { .chips button:hover { background:var(--tint); } }
     .chips button[aria-pressed=true] { background:var(--navy); color:#fff; }
     input, #me textarea { width:100%; font:inherit; letter-spacing:inherit; padding:13px 16px; border:0; border-radius:14px; background:var(--fill); color:inherit; -webkit-appearance:none; appearance:none; }
     #q { padding-left:44px; background:var(--fill) no-repeat 15px 50% / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%235d5f74' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.500' cy='7.500' r='5.500'/%3E%3Cpath d='m12 12 4 4'/%3E%3C/svg%3E"); }
@@ -101,19 +106,19 @@
     .go { flex:1; min-width:0; display:flex; min-height:60px; align-items:center; gap:8px; text-align:left; background:none; border:0; padding:14px 0 14px 20px; font-weight:600; }
     .go span { flex:1; min-width:0; }
     .go small { font-size:14px; font-weight:500; color:var(--muted); white-space:nowrap; }
-    #results .item:has(.go:hover) { background:var(--fill); }
+    @media (hover:hover) and (pointer:fine) { #results .item:has(.go:hover) { background:var(--fill); } }
     .group button:focus-visible { outline-offset:-3px; border-radius:16px; }
     .star { flex:none; display:grid; place-items:center; width:58px; min-height:52px; padding:0; border:0; background:none; }
     .star svg { width:24px; height:24px; fill:none; stroke:#8a8ca6; stroke-width:1.7; stroke-linejoin:round; transition:scale .25s cubic-bezier(.16,1,.3,1); }
-    .star:hover svg { stroke:var(--navy); }
+    @media (hover:hover) and (pointer:fine) { .star:hover svg { stroke:var(--navy); } }
     .star:active svg { scale:.8; }
     .star[aria-pressed=true] svg { fill:var(--navy); stroke:var(--navy); }
 
     /* 즐겨찾는 반과 최근 과제. 첫 화면에서 가장 먼저 읽히는 곳이다 */
     #favs { margin-bottom:32px; }
     #favs h2 { margin:0 4px 12px; }
-    #favs h3 { margin:20px 4px 8px; font-size:16px; font-weight:700; color:var(--navy); }
-    #favs h2 + h3 { margin-top:0; }
+    #favs .kid { margin:20px 4px 8px; font-size:16px; font-weight:700; color:var(--navy); }
+    #favs h2 + .kid { margin-top:0; }
     #favs .group { display:grid; gap:12px; overflow:visible; background:none; box-shadow:none; }
     #favs .item { flex-wrap:wrap; border-radius:20px; background:var(--card); box-shadow:var(--shadow); }
     #favs .item::before { content:none; }
@@ -123,15 +128,19 @@
     .todo { flex:0 0 100%; min-width:0; padding:0 20px 20px; }
     .todo p { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:start; margin:0 0 10px; overflow-wrap:anywhere; white-space:pre-line; }
     .todo p b { margin-top:2px; padding:1px 9px; border-radius:8px; background:var(--tint); color:var(--navy); font-size:14px; line-height:22px; }
-    .todo p.none { display:block; margin:0; font-size:15px; color:var(--muted); }
-    .todo h4 { margin:0 0 8px; font-size:15px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
-    .todo p + h4 { margin-top:16px; }
+    .todo p.none { display:block; margin:0 0 8px; font-size:15px; color:var(--muted); }
+    .todo :is(h3, h4) { margin:0 0 8px; font-size:15px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+    .todo p + :is(h3, h4) { margin-top:16px; }
+    /* 과제가 오기 전에 자리를 잡아 두어 아래 버튼이 밀려 내려가지 않게 한다 */
+    .wait { min-height:150px; }
+    .wait::after { content:''; display:block; height:84px; border-radius:14px; background:var(--fill); }
+    .note.wait { display:grid; place-content:center; min-height:70vh; } .note.wait::after { content:none; }
     .todo .told { display:block; margin:8px 0 0; font-size:15px; }
     .todo .told:empty { display:none; }
     .send { --i:var(--i-chat); display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:0 16px; border:0; border-radius:14px; background:var(--tint); color:var(--navy); font-size:15px; font-weight:600; }
     .send::before { content:''; }
-    .send:hover { background:#dce0f5; }
-    .todo .send { width:100%; margin-top:6px; }
+    @media (hover:hover) and (pointer:fine) { .send:hover { background:#dce0f5; } }
+    .todo .send { width:100%; margin-top:6px; padding:0 10px; }
 
     /* 반 과제 */
     .back { display:block; min-height:44px; margin:6px 0 2px; padding:0 4px; border:0; background:none; color:var(--navy); font-size:16px; font-weight:500; }
@@ -145,19 +154,19 @@
     .calbar button::before, .calbar button::after { width:15px; height:15px; }
     .calbar button:first-child::before { content:''; transform:scaleX(-1); }
     .calbar button:last-child::after { content:''; }
-    .calbar button:hover:not(:disabled) { background:var(--fill); }
-    .calbar button:disabled { color:#85879a; cursor:default; opacity:.7; }
+    @media (hover:hover) and (pointer:fine) { .calbar button:hover:not(:disabled) { background:var(--fill); } }
+    .calbar button:disabled { color:#73758a; cursor:default; }
     .tools { display:flex; flex-wrap:wrap; gap:8px; }
-    .tools .send { flex:1 1 auto; padding:0 12px; }
+    .tools .send { flex:1 1 auto; padding:0 10px; }
     #calBtn { --i:var(--i-cal); }
     #calBtn[aria-expanded=true] { background:var(--navy); color:#fff; }
     #cal { margin-top:10px; padding:8px 14px 16px; border-radius:20px; background:var(--card); box-shadow:var(--shadow); }
     .calbar strong { white-space:nowrap; }
     .calbar { display:flex; align-items:center; justify-content:space-between; margin:0 -6px 4px; }
     .days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; font-variant-numeric:tabular-nums; }
-    .days i { color:var(--muted); font-size:13px; font-style:normal; }
+    .days i { color:var(--muted); font-size:14px; font-style:normal; }
     .days span, .days button { display:grid; place-items:center; min-height:44px; padding:0; border:0; border-radius:12px; }
-    .days span { color:var(--muted); opacity:.75; }
+    .days span { color:var(--muted); }
     .days button { background:var(--tint); color:var(--navy); font-weight:700; }
     .days button[aria-pressed=true] { background:var(--navy); color:#fff; }
     /* 하루치 과제가 카드 한 장이다. 가장 최근 수업만 남색으로 채우고, 달력에서 고른 날은 테두리만 두른다 */
@@ -175,7 +184,7 @@
     .date[data-latest] .work b { color:#cdd1f5; }
     .date[data-picked]:not([data-latest]) { box-shadow:inset 0 0 0 2px var(--navy); }
     #more { width:100%; }
-    #more::before { content:none; }
+    :is(#more, .again)::before { content:none; }
     .note .send { margin-top:14px; }
     .note .told { margin:10px 0 0; font-size:15px; }
     .note .told:empty { display:none; }
@@ -199,7 +208,7 @@
     .tags button { flex:1; min-height:44px; padding:0; border:0; border-radius:11px; background:none; color:var(--muted); font-size:15px; font-weight:600; }
     .tags button[aria-pressed=true] { background:var(--navy); color:#fff; }
     #logout { display:block; min-height:48px; margin:28px auto 0; padding:0 24px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:16px; font-weight:600; }
-    #logout:hover { background:var(--tint); }
+    @media (hover:hover) and (pointer:fine) { #logout:hover { background:var(--tint); } }
     /* 공지 쓰기. 관리자에게만 나온다 */
     #newsForm { margin-bottom:12px; padding:6px 20px 22px; }
     #me [type=date] { min-height:52px; }
@@ -218,7 +227,7 @@
     #inquiry .hint, #newsForm .hint { margin:12px 0 16px; font-size:14px; }
     #inquiry [type=submit], #newsForm [type=submit], .post details button { min-height:52px; border:0; border-radius:14px; background:var(--navy); color:#fff; font-weight:700; }
     #inquiry [type=submit], #newsForm [type=submit] { width:100%; }
-    :is(#inquiry [type=submit], #newsForm [type=submit], .post details button):hover { background:#211fa0; }
+    @media (hover:hover) and (pointer:fine) { :is(#inquiry [type=submit], #newsForm [type=submit], .post details button):hover { background:#211fa0; } }
     :is(#inquiry [type=submit], #newsForm [type=submit], .post details button):disabled { opacity:.6; cursor:default; }
     #sent { margin:12px 0 0; font-weight:600; }
     #sent:empty, .post .told:empty { display:none; }
@@ -234,15 +243,17 @@
     .post summary::-webkit-details-marker { display:none; }
     .post details button { margin:8px 8px 0 0; padding:0 22px; }
     .post details button.drop { background:var(--tint); color:var(--navy); }
-    .post details button.drop:hover { background:#dce0f5; }
+    @media (hover:hover) and (pointer:fine) { .post details button.drop:hover { background:#dce0f5; } }
     #inquiry a, .post a { color:var(--navy); }
 
     /* 시험 대비 안내와 홈 화면 안내는 첫 화면에만, 한 줄로 접어 둔다 */
     body:has(.sub:not([hidden])) :is(#exam, #add), body:has(#login:not([hidden])) #exam, body:has(#me:not([hidden])) #ask { display:none; }
     .fold summary { display:flex; align-items:center; gap:10px; min-height:60px; padding:10px 20px; font-weight:600; cursor:pointer; list-style:none; border-radius:20px; }
     .fold summary::-webkit-details-marker { display:none; }
-    .fold summary::after { content:''; flex:none; width:8px; height:8px; margin:-4px 3px 0 auto; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); }
-    .fold[open] summary::after { margin-top:4px; transform:rotate(225deg); }
+    .fold summary::after { content:''; flex:none; width:8px; height:8px; margin:0 3px 0 auto; border:solid var(--muted); border-width:0 2px 2px 0; translate:0 -2px; rotate:45deg; transition:rotate .2s var(--ease), translate .2s var(--ease); }
+    .fold[open] summary::after { translate:0 2px; rotate:225deg; }
+    .fold[open] > div, #cal { transition:opacity .2s var(--ease), translate .2s var(--ease); }
+    @starting-style { .fold[open] > div, #cal { opacity:0; translate:0 -6px; } }
     .fold > div { padding:0 20px 18px; }
     .fold p { margin:0 0 8px; overflow-wrap:anywhere; }
     .fold ol { margin:0; padding-left:22px; }
@@ -265,17 +276,17 @@
     #ask a { flex:1 1 40%; display:flex; align-items:center; justify-content:center; gap:8px; min-height:56px; border-radius:16px; background:var(--card); box-shadow:var(--shadow); color:var(--navy); font-weight:600; text-decoration:none; }
     #ask a::before { content:''; }
     #ask a.tel { --i:var(--i-phone); flex-basis:100%; background:var(--navy); color:#fff; font-weight:700; }
-    #ask a.tel:hover { background:#211fa0; }
+    @media (hover:hover) and (pointer:fine) { #ask a.tel:hover { background:#211fa0; } }
     /* 반 과제에서는 오늘 과제만 진하게 둔다 */
     body:has(#view:not([hidden])) #ask a.tel { background:var(--card); color:var(--navy); }
     #ask a.kakao { --i:var(--i-chat); } #ask a.blog { --i:var(--i-note); } #ask a.insta { --i:var(--i-camera); }
-    footer { margin:36px 4px 0; color:var(--muted); font-size:13px; }
+    footer { margin:36px 4px 0; color:var(--muted); font-size:14px; }
     footer a { color:inherit; text-underline-offset:3px; }
     ::selection { background:#cdd1f5; } input { caret-color:var(--navy); }
 
     /* 큰 글씨. 로그인 칸은 구글이 그린 버튼이 있어서 키우지 않는다 */
     .big main > *:not(#login) { zoom:1.25; }
-    .big #meBar button { font-size:17px; padding:0 11px; }
+    .big #meBar button { font-size:16px; padding:0 9px; }
     @media (max-width:380px) {
         .brand { gap:4px; font-size:14px; } .logo { width:48px; height:48px; }
         #meBar { gap:4px; } #meBar button, .big #meBar button { padding:0 9px; font-size:14px; }
@@ -284,8 +295,9 @@
         .big .calbar button { padding:0 3px; }
         .big .calbar button::before, .big .calbar button::after { width:11px; }
     }
+    @media (max-width:340px) { .big .brand:has(+ #meBar:not([hidden])) { font-size:0; } }
     [hidden] { display:none !important; }
-    @media (prefers-reduced-motion:reduce) { .pal { animation:none; } }
+    @media (prefers-reduced-motion:reduce) { .pal { animation:none; } *, ::before, ::after { transition-property:opacity, background-color !important; } @starting-style { .fold[open] > div, #cal { translate:none; } } }
 </style>
 </head>
 <body>
@@ -309,7 +321,7 @@
     <h2 id="gradeTitle">학년을 골라 주세요</h2>
     <div class="chips" id="chips" role="group" aria-labelledby="gradeTitle"><p class="hint">반을 불러오는 중입니다…</p></div>
     <label for="q">또는 이름으로 찾기</label>
-    <input id="q" type="search" autocomplete="off" placeholder="예: 예비고2 물리, 예비중3 월수금" enterkeyhint="search">
+    <input id="q" type="search" autocomplete="off" placeholder="예: 예비고2 물리" enterkeyhint="search">
     </div>
     <div id="results" aria-live="polite"></div>
     <section id="view" class="sub" hidden></section>
@@ -527,13 +539,15 @@
         // 이름표가 있으면 아이별로 묶는다
         const kids = TAGS.map(t => [t, list.filter(c => tags[c.id] === t)]).concat([['이름표 없는 반', list.filter(c => !TAGS.includes(tags[c.id]))]]).filter(([, l]) => l.length);
         $('favs').innerHTML = !list.length ? '' : '<h2>즐겨찾는 반</h2>'
-            + (list.some(c => TAGS.includes(tags[c.id])) ? kids.map(([t, l]) => `<h3>${t}</h3>` + group('', l, title)).join('') : group('', list, title));
+            + (list.some(c => TAGS.includes(tags[c.id])) ? kids.map(([t, l]) => `<h3 class="kid">${t}</h3>` + group('', l, title)).join('') : group('', list, title));
+        if (!loading) failed.clear();
         list.forEach(drawTodo);
         if (!$('favs').hidden) loadTodos();
     }
 
     /* 즐겨찾는 반의 최근 과제. 한 번 받은 과제는 10분 동안 다시 묻지 않는다 */
     const homework = new Map(), KEEP = 10 * 60 * 1000;
+    const failed = new Set();
     let loading = false;
     const remember = (id, data) => homework.set(id, { data, at: Date.now() });
 
@@ -579,27 +593,36 @@
 
     function drawTodo(c) {
         const got = homework.get(c.id), go = [...$('favs').querySelectorAll('.go')].find(b => b.dataset.id === c.id);
-        if (!got || !go) return;
-        const item = go.parentNode, old = item.querySelector('.todo'), work = latestWork(got.data), box = document.createElement('div');
+        if (!go) return;
+        const item = go.parentNode, old = item.querySelector('.todo'), box = document.createElement('div'), h = $('favs').querySelector('.kid') ? 'h4' : 'h3';
         if (old) old.remove();
-        box.className = 'todo';
-        box.innerHTML = work.length ? work.map(d => `<h4>${dateText(d.key)} 과제</h4>` + d.items.map(x => `<p><b>${esc(x.subject)}</b>${esc(x.text)}</p>`).join('')).join('') + sendButton(c.id)
+        box.className = got || failed.has(c.id) ? 'todo' : 'todo wait';
+        const work = got ? latestWork(got.data) : [];
+        box.innerHTML = !got ? (failed.has(c.id) ? `<p class="none">지금은 과제를 불러올 수 없습니다.</p>${retryButton(c.id)}` : '<p class="none">과제를 불러오는 중입니다…</p>')
+            : work.length ? work.map(d => `<${h}>${dateText(d.key)} 과제</${h}>` + d.items.map(x => `<p><b>${esc(x.subject)}</b>${esc(x.text)}</p>`).join('')).join('') + sendButton(c.id)
             : '<p class="none">아직 올라온 과제가 없습니다.</p>' + askButton(c.id);
         item.append(box);
     }
 
-    /** 서버에 한꺼번에 몰리지 않게 한 반씩 차례로 받는다. 못 받은 반은 이름만 보인다 */
+    const retryButton = id => `<button type="button" class="send again" data-retry="${esc(id)}">다시 불러오기</button>`;
+
+    function retryTodo(id) {
+        failed.delete(id);
+        drawTodo(classes.find(c => c.id === id));
+        loadTodos();
+    }
+
+    /** 서버에 한꺼번에 몰리지 않게 한 반씩 차례로 받는다. 못 받은 반에는 다시 불러오기 단추가 나온다 */
     async function loadTodos() {
         if (loading) return;
         loading = true;
-        const tried = new Set();
         try {
             for (;;) {
                 if (!token || !atHome()) break;
-                const id = favs.find(x => !tried.has(x) && (classes || []).some(c => c.id === x) && !(homework.has(x) && Date.now() - homework.get(x).at < KEEP));
+                const id = favs.find(x => !failed.has(x) && (classes || []).some(c => c.id === x) && !(homework.has(x) && Date.now() - homework.get(x).at < KEEP));
                 if (!id) break;
-                tried.add(id);
-                try { remember(id, (await get(id)).data); } catch (err) { continue; }
+                try { remember(id, (await get(id)).data); } catch (err) { if (err.message === 'stale') continue; failed.add(id); }
+                if (!token || !classes) break;
                 drawTodo(classes.find(c => c.id === id));
             }
         } finally { loading = false; }
@@ -607,10 +630,10 @@
 
     /* 최근 과제 보내기. 폰의 공유 창에서 카카오톡을 고른다. 공유 창이 없으면 글을 복사한다 */
     const SEND = '최근 과제 카톡으로 보내기';
-    const sendButton = id => `<button type="button" class="send" data-send="${esc(id)}" aria-live="polite">${SEND}</button>`;
+    const sendButton = (id, label = SEND) => `<button type="button" class="send" data-send="${esc(id)}" aria-live="polite">${label}</button>`;
 
     async function sendWork(btn) {
-        const data = homework.get(btn.dataset.send).data;
+        const data = homework.get(btn.dataset.send).data, label = btn.textContent;
         const text = title(data) + '\n\n' + latestWork(data).map(d => `${dateText(d.key)} 과제\n\n` + d.items.map(x => `[${x.subject}]\n${x.text}`).join('\n\n')).join('\n\n');
         if (navigator.share) {
             try { await navigator.share({ text }); return; }
@@ -618,7 +641,8 @@
         }
         try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요. 카카오톡에 붙여 넣어 주세요'; }
         catch (err) { btn.textContent = '보내지 못했어요. 다시 눌러 주세요'; }
-        setTimeout(() => { btn.textContent = SEND; }, 3000);
+        btn.disabled = true; // 안내가 나온 동안 다시 눌러 글자가 뒤섞이지 않게 한다
+        setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 3000);
     }
 
     /* 과제가 하나도 없는 반의 과제 문의. 누르면 그 반 담당 선생님께 메일이 간다. 누가 눌렀는지는 보내지 않는다 */
@@ -964,7 +988,7 @@
         const seq = ++openSeq, view = $('view');
         $('results').innerHTML = ''; $('searchCard').hidden = true; $('favs').hidden = true; $('me').hidden = true; $('meBar').hidden = true;
         view.hidden = false; $('notice').hidden = true;
-        view.innerHTML = BACK + '<div class="note">과제를 불러오는 중입니다…</div>';
+        view.innerHTML = BACK + '<div class="note wait">과제를 불러오는 중입니다…</div>';
         scrollTo(0, 0);
         try {
             const data = (await get(id)).data;
@@ -973,7 +997,7 @@
             remember(id, data);
             render();
         } catch (err) {
-            if (token && seq === openSeq) view.innerHTML = BACK + '<div class="note">과제를 불러오지 못했습니다. 반을 다시 골라 주세요.</div>';
+            if (token && seq === openSeq) view.innerHTML = BACK + '<div class="note">지금은 과제를 불러올 수 없습니다.<br>' + retryButton(id) + '</div>';
         }
     }
 
@@ -1024,7 +1048,7 @@
         $('view').innerHTML = `
             ${BACK}
             <div><div class="classhead"><div class="headline"><h2>${esc(title(current))}</h2>${star(current.id, title(current))}</div>
-            ${days.length ? `<div class="tools"><button type="button" class="send" id="calBtn" aria-controls="cal" aria-expanded="false">날짜로 찾기</button>${sendButton(current.id)}</div><div id="cal" hidden></div>` : ''}</div><div class="lines">
+            ${days.length ? `<div class="tools"><button type="button" class="send" id="calBtn" aria-controls="cal" aria-expanded="false">날짜로 찾기</button>${sendButton(current.id, '과제 카톡으로 보내기')}</div><div id="cal" hidden></div>` : ''}</div><div class="lines">
             ${days.length ? days.slice(0, shown).map(card).join('') + (days.length > shown ? '<button type="button" class="send" id="more">이전 과제 더 보기</button>' : '')
                 : `<div class="note">아직 올라온 과제가 없습니다.<br>${askButton(current.id)}</div>`}</div></div>`;
     }
@@ -1046,6 +1070,7 @@
         if (b.dataset.star) return toggleStar(b.dataset.star);
         if (b.dataset.send) return sendWork(b);
         if (b.dataset.ask) return askWork(b);
+        if (b.dataset.retry) return retryTodo(b.dataset.retry);
         listY = scrollY;
         history.pushState({ fromList: true }, '', '#' + encodeURIComponent(b.dataset.id));
         openClass(b.dataset.id);
@@ -1061,6 +1086,7 @@
         const b = e.target.closest('button');
         if (!b) return;
         if (b.dataset.ask) return askWork(b);
+        if (b.dataset.retry) return openClass(b.dataset.retry);
         if (b.id === 'calBtn') return toggleCal();
         if (b.id === 'more') {
             const from = shown;
