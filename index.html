@@ -306,7 +306,34 @@
     <div id="meBar" hidden><button type="button" id="bigBtn">큰 글씨</button><button type="button">마이페이지</button></div>
     <div class="hero"><p id="date"></p><h1>과제 알림장</h1></div>
     <!-- 연필 친구 -->
-    <button class="palbtn" id="pal" type="button" aria-label="연필 친구"><span class="say" id="say" aria-live="polite"></span><img class="books" src="books.webp" alt="" width="300" height="218"><img class="pal" src="pal.webp" alt="" width="87" height="150"></button>
+    <button class="palbtn" id="pal" type="button" aria-label="연필 친구"><span class="say" id="say" aria-live="polite"></span><img class="books" src="books.webp" alt="" width="300" height="218"><img class="pal" alt="" width="94" height="150"></button>
+    <script>
+    /* 연필 친구의 옷. 그림은 pal-이름.webp 이고, 주소 끝에 ?pal=spring 처럼 붙이면 미리 볼 수 있다.
+       시험 머리띠는 날짜를 여기 적지 않고, 시트의 '시험' 탭에 적힌 마지막 날까지만 쓴다(loadExams) */
+    const PAL_DAYS = [
+        // 설날과 추석은 앞뒤 사흘까지 한복. 해마다 날이 달라서 적어 둔다
+        ...['2027-02-07', '2027-09-15', '2028-01-27', '2028-10-03', '2029-02-13', '2029-09-22', '2030-02-03', '2030-09-12'].map(day => ({ look: 'newyear', day })),
+        // 월-일, 첫날부터 다음 줄 전날까지. 새해 한복은 12월 26일부터 1월 15일까지
+        { look: 'newyear', from: '01-01' }, { look: 'winter', from: '01-16' }, { look: 'spring', from: '03-01' }, { look: 'summer', from: '06-01' },
+        { look: 'autumn', from: '09-01' }, { look: 'winter', from: '12-01' }, { look: 'newyear', from: '12-26' }
+    ];
+    function palLook(now, examUntil) {
+        const two = n => String(n).padStart(2, '0'), md = two(now.getMonth() + 1) + '-' + two(now.getDate());
+        if (examUntil >= +(now.getFullYear() + md.replace('-', ''))) return 'exam';
+        const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+        const feast = PAL_DAYS.find(d => d.day && Math.abs(noon - new Date(d.day + 'T12:00:00')) < 3.5 * 864e5);
+        return (feast || PAL_DAYS.filter(d => d.from <= md).pop()).look;
+    }
+    function dressPal(examUntil) {
+        const img = document.querySelector('.pal'), asked = new URLSearchParams(location.search).get('pal');
+        const look = PAL_DAYS.some(d => d.look === asked) || asked === 'exam' ? asked : palLook(new Date(), examUntil), src = `pal-${look}.webp`;
+        if (img.getAttribute('src') === src) return;
+        img.onerror = () => { img.onerror = null; img.src = 'pal.webp'; };
+        img.src = src;
+    }
+    // 시험 탭은 나중에 읽히므로, 지난번에 본 마지막 날로 먼저 입힌다
+    try { dressPal(+localStorage.getItem('examUntil')); } catch (err) { dressPal(0); }
+    </script>
 </header>
 <main>
     <section id="notice" aria-label="학원 공지" hidden></section>
@@ -716,6 +743,10 @@
     async function loadExams() {
         try {
             const list = (await sheetCSV(EXAM_TAB)).filter(r => r[0] && (r[1] || r[2]) && dayNumber(r[3]) <= todayNumber() && !isOver(r[4]));
+            // 마지막 날이 적힌 시험 안내가 보이는 동안 연필 친구가 머리띠를 한다
+            const examUntil = Math.max(0, ...list.map(r => dayNumber(r[4])));
+            dressPal(examUntil);
+            try { localStorage.setItem('examUntil', examUntil); } catch (err) { /* 다음에 다시 읽는다 */ }
             const part = (name, text) => text ? `<dt>${name}</dt><dd>${esc(text)}</dd>` : '';
             const until = v => { const n = dayNumber(v); return n ? `<small>${Math.floor(n / 100) % 100}월 ${n % 100}일까지</small>` : ''; };
             $('exam').hidden = !list.length;
