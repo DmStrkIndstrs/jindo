@@ -96,6 +96,9 @@
     #q { padding-left:44px; background:var(--fill) no-repeat 15px 50% / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%235d5f74' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.500' cy='7.500' r='5.500'/%3E%3Cpath d='m12 12 4 4'/%3E%3C/svg%3E"); }
     :is(input, textarea)::placeholder { color:var(--muted); opacity:1; }
 
+    .chips i { min-height:52px; border-radius:14px; background:var(--fill); }
+    #myChips i { background:var(--card); }
+
     /* 반 목록 */
     #results { margin-top:16px; }
     #results:empty { margin:0; }
@@ -132,8 +135,8 @@
     .todo :is(h3, h4) { margin:0 0 8px; font-size:15px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
     .todo p + :is(h3, h4) { margin-top:16px; }
     /* 과제가 오기 전에 자리를 잡아 두어 아래 버튼이 밀려 내려가지 않게 한다 */
-    .wait { min-height:150px; }
-    .wait::after { content:''; display:block; height:84px; border-radius:14px; background:var(--fill); }
+    .wait { display:flex; flex-direction:column; min-height:150px; }
+    .wait::after { content:''; flex:1; min-height:84px; border-radius:14px; background:var(--fill); }
     .note.wait { display:grid; place-content:center; min-height:70vh; } .note.wait::after { content:none; }
     .todo .told { display:block; margin:8px 0 0; font-size:15px; }
     .todo .told:empty { display:none; }
@@ -282,10 +285,19 @@
     #ask a.kakao { --i:var(--i-chat); } #ask a.blog { --i:var(--i-note); } #ask a.insta { --i:var(--i-camera); }
     footer { margin:36px 4px 0; color:var(--muted); font-size:14px; }
     footer a { color:inherit; text-underline-offset:3px; }
+    /* 글자는 작아도 손가락이 닿는 자리는 넓게 둔다 */
+    :is(footer, .hint, .post small) a { padding:14px 0; }
+    /* 즐겨찾기에서 뺀 뒤 잠깐 나오는 되돌리기 */
+    #undo { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:5; display:flex; align-items:center; gap:12px; max-width:608px; min-height:56px; margin:0 auto; padding:4px 6px 4px 20px; border-radius:16px; background:var(--navy); color:#fff; box-shadow:0 10px 28px -8px rgba(20,18,127,.5); font-size:16px; transition:opacity .2s var(--ease), translate .2s var(--ease), visibility .2s; }
+    #undo:not(.on) { opacity:0; translate:0 12px; visibility:hidden; }
+    #undo span { flex:1; min-width:0; overflow-wrap:anywhere; }
+    #undo button { flex:none; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:rgba(255,255,255,.16); font-weight:700; }
+    #undo button:active { opacity:.7; }
+    .big #undo { font-size:19px; }
     ::selection { background:#cdd1f5; } input { caret-color:var(--navy); }
 
     /* 큰 글씨. 로그인 칸은 구글이 그린 버튼이 있어서 키우지 않는다 */
-    .big main > *:not(#login) { zoom:1.25; }
+    .big main > *:not(#login, #undo) { zoom:1.25; }
     .big #meBar button { font-size:16px; padding:0 9px; }
     @media (max-width:380px) {
         .brand { gap:4px; font-size:14px; } .logo { width:48px; height:48px; }
@@ -297,7 +309,7 @@
     }
     @media (max-width:340px) { .big .brand:has(+ #meBar:not([hidden])) { font-size:0; } }
     [hidden] { display:none !important; }
-    @media (prefers-reduced-motion:reduce) { .pal { animation:none; } *, ::before, ::after { transition-property:opacity, background-color !important; } @starting-style { .fold[open] > div, #cal { translate:none; } } }
+    @media (prefers-reduced-motion:reduce) { .pal { animation:none; } *, ::before, ::after { transition-property:opacity, background-color, visibility !important; } @starting-style { .fold[open] > div, #cal { translate:none; } } }
 </style>
 </head>
 <body>
@@ -346,7 +358,7 @@
     <section id="exam" hidden></section>
     <div class="card search" id="searchCard" hidden>
     <h2 id="gradeTitle">학년을 골라 주세요</h2>
-    <div class="chips" id="chips" role="group" aria-labelledby="gradeTitle"><p class="hint">반을 불러오는 중입니다…</p></div>
+    <div class="chips" id="chips" role="group" aria-labelledby="gradeTitle"></div>
     <label for="q">또는 이름으로 찾기</label>
     <input id="q" type="search" autocomplete="off" placeholder="예: 예비고2 물리" enterkeyhint="search">
     </div>
@@ -391,6 +403,7 @@
     </section>
     <section id="add" hidden></section>
     <section id="ask" hidden></section>
+    <div id="undo" role="status"></div>
     <footer>선생님이 기록한 내용이 약 10분 안에 반영됩니다. 학생 개인의 점수와 출결은 표시하지 않습니다.<br><a href="privacy.html">개인정보처리방침</a></footer>
 </main>
 <script>
@@ -437,7 +450,7 @@
     }
 
     function showLogin(text) {
-        token = ''; sessionStorage.removeItem('token');
+        token = ''; sessionStorage.removeItem('token'); hideUndo();
         $('login').hidden = false; $('searchCard').hidden = true; $('favs').hidden = true; $('view').hidden = true; $('results').innerHTML = '';
         $('me').hidden = true; $('meBar').hidden = true;
         drawNotices();
@@ -500,16 +513,31 @@
     }
     window.onGoogleLibraryLoad = () => { if (!token) startGoogle(); };
 
+    /* 지난번에 본 크기. 과제나 반이 도착하기 전에 그만큼 자리를 잡아, 누르려던 것이 밀려 내려가지 않게 한다 */
+    let sizes = {};
+    try { sizes = JSON.parse(localStorage.getItem('sizes')) || {}; } catch (err) { /* 저장이 막힌 브라우저 */ }
+    function setSize(id, n) {
+        if (sizes[id] === n) return;
+        sizes[id] = n;
+        try { localStorage.setItem('sizes', JSON.stringify(sizes)); } catch (err) { /* 다음에는 보통 크기로 잡는다 */ }
+    }
+    const blanks = (id, usual) => '<i role="img" aria-label="반을 불러오는 중입니다"></i>' + '<i aria-hidden="true"></i>'.repeat(Math.max(0, (sizes[id] || usual) - 1));
+
     function start() {
         $('login').hidden = true; $('searchCard').hidden = false;
         $('meBar').hidden = false;
+        $('chips').innerHTML = blanks('chips', 9);
         loadList();
-        if (hashId()) openHash();
+        if (hashId()) openHash(); else drawFavs();
     }
+
+    const NOLIST = '<p class="hint">지금은 반을 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</p>';
+    let listFailed = false;
 
     async function loadList() {
         try { classes = (await get('')).classes; }
-        catch (err) { if (!token || err.message === 'stale') return; classes = null; $('chips').innerHTML = '<p class="hint">지금은 반을 불러올 수 없습니다. 잠시 뒤 새로고침해 주세요.</p>'; return; }
+        catch (err) { if (!token || err.message === 'stale') return; classes = null; listFailed = true; $('chips').innerHTML = NOLIST; if (!$('me').hidden) drawMe(); return; }
+        listFailed = false;
         drawChips();
         if (!$('me').hidden) drawMe(); else if (atHome()) showList();
     }
@@ -525,6 +553,7 @@
     function drawChips() {
         const names = gradesOf(classes.filter(c => !c.last)).concat(classes.some(c => c.last) ? PAST : []);
         if (!names.includes(grade)) grade = '';
+        setSize('chips', names.length);
         $('chips').innerHTML = names.map(g => `<button type="button" data-grade="${esc(g)}" aria-pressed="${g === grade}">${esc(g)}</button>`).join('');
     }
 
@@ -536,11 +565,35 @@
     const star = (id, name) => `<button type="button" class="star" data-star="${esc(id)}" aria-pressed="${favs.includes(id)}" aria-label="${esc(name)} 즐겨찾기">${STAR}</button>`;
 
     function toggleStar(id) {
-        favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
-        if (!favs.includes(id) && tags[id]) setTag(id, '');
+        const at = favs.indexOf(id), tag = tags[id];
+        hideUndo();
+        favs = at < 0 ? favs.concat(id) : favs.filter(x => x !== id);
+        if (at >= 0 && tag) setTag(id, '');
+        saveFavs();
+        return () => { // 있던 자리와 이름표까지 되돌린다
+            if (favs.includes(id)) return;
+            favs = favs.slice(0, at).concat(id, favs.slice(at));
+            if (tag) setTag(id, tag);
+            saveFavs();
+        };
+    }
+
+    /** 줄이 바로 사라지는 즐겨찾기 목록에서 뺐을 때만 잠깐 되돌릴 수 있게 한다 */
+    let undoTimer, undo = null;
+    function hideUndo() { clearTimeout(undoTimer); undo = null; $('undo').classList.remove('on'); }
+    function removeFav(id) {
+        const c = favClasses().find(x => x.id === id), back = toggleStar(id);
+        undo = back;
+        $('undo').innerHTML = `<span>${esc(c ? title(c) : '반')} 반을 뺐습니다</span><button type="button">되돌리기</button>`;
+        $('undo').classList.add('on');
+        undoTimer = setTimeout(hideUndo, 8000);
+    }
+
+    function saveFavs() {
         try { localStorage.setItem('favs', JSON.stringify(favs)); } catch (err) { /* 저장이 막혀도 지금 화면에서는 쓸 수 있다 */ }
         document.querySelectorAll('[data-star]').forEach(b => b.setAttribute('aria-pressed', favs.includes(b.dataset.star)));
         drawFavs();
+        if (!$('me').hidden) drawMyFavs();
     }
 
     /* 형제자매 이름표. 즐겨찾기처럼 이 기기에만 두고, 즐겨찾기에서 빼면 함께 지운다 */
@@ -558,11 +611,13 @@
     const favRow = (c, name) => pickRow(c, name).replace(/<\/div>$/, () => `<div class="tags" role="group" aria-label="${esc(name)} 이름표">`
         + TAGS.map(t => `<button type="button" data-tag="${t}" data-id="${esc(c.id)}" aria-pressed="${tags[c.id] === t}">${t}</button>`).join('') + '</div></div>');
 
-    const favClasses = () => favs.map(id => (classes || []).find(c => c.id === id)).filter(Boolean);
+    /** 반 목록이 오기 전에는 'mid|학년|반' 꼴인 id 에서 이름을 읽는다 */
+    const fromId = id => { const [, grade, ...name] = String(id).split('|'); return name.length ? { id, grade, name: name.join('|') } : null; };
+    const favClasses = () => favs.map(id => classes ? classes.find(c => c.id === id) : fromId(id)).filter(Boolean);
 
     function drawFavs() {
         const list = favClasses();
-        $('favs').hidden = !list.length || !atHome();
+        $('favs').hidden = !token || !list.length || !atHome();
         // 이름표가 있으면 아이별로 묶는다
         const kids = TAGS.map(t => [t, list.filter(c => tags[c.id] === t)]).concat([['이름표 없는 반', list.filter(c => !TAGS.includes(tags[c.id]))]]).filter(([, l]) => l.length);
         $('favs').innerHTML = !list.length ? '' : '<h2>즐겨찾는 반</h2>'
@@ -619,6 +674,7 @@
     }
 
     function drawTodo(c) {
+        if (!c) return;
         const got = homework.get(c.id), go = [...$('favs').querySelectorAll('.go')].find(b => b.dataset.id === c.id);
         if (!go) return;
         const item = go.parentNode, old = item.querySelector('.todo'), box = document.createElement('div'), h = $('favs').querySelector('.kid') ? 'h4' : 'h3';
@@ -628,14 +684,16 @@
         box.innerHTML = !got ? (failed.has(c.id) ? `<p class="none">지금은 과제를 불러올 수 없습니다.</p>${retryButton(c.id)}` : '<p class="none">과제를 불러오는 중입니다…</p>')
             : work.length ? work.map(d => `<${h}>${dateText(d.key)} 과제</${h}>` + d.items.map(x => `<p><b>${esc(x.subject)}</b>${esc(x.text)}</p>`).join('')).join('') + sendButton(c.id)
             : '<p class="none">아직 올라온 과제가 없습니다.</p>' + askButton(c.id);
+        if (!got && sizes[c.id]) box.style.minHeight = sizes[c.id] + 'px';
         item.append(box);
+        if (got && box.offsetHeight) setSize(c.id, box.offsetHeight);
     }
 
     const retryButton = id => `<button type="button" class="send again" data-retry="${esc(id)}">다시 불러오기</button>`;
 
     function retryTodo(id) {
         failed.delete(id);
-        drawTodo(classes.find(c => c.id === id));
+        drawTodo(favClasses().find(c => c.id === id));
         loadTodos();
     }
 
@@ -646,11 +704,11 @@
         try {
             for (;;) {
                 if (!token || !atHome()) break;
-                const id = favs.find(x => !failed.has(x) && (classes || []).some(c => c.id === x) && !(homework.has(x) && Date.now() - homework.get(x).at < KEEP));
+                const id = favClasses().map(c => c.id).find(x => !failed.has(x) && !(homework.has(x) && Date.now() - homework.get(x).at < KEEP));
                 if (!id) break;
                 try { remember(id, (await get(id)).data); } catch (err) { if (err.message === 'stale') continue; failed.add(id); }
-                if (!token || !classes) break;
-                drawTodo(classes.find(c => c.id === id));
+                if (!token) break;
+                drawTodo(favClasses().find(c => c.id === id));
             }
         } finally { loading = false; }
     }
@@ -741,18 +799,30 @@
 
     /** 시험 대비 안내. 열은 학교와 학년, 시험 범위, 준비할 것, 보이기 시작하는 날, 시험 마지막 날이다. 보여 줄 줄이 없으면 나오지 않는다 */
     async function loadExams() {
+        // 늦게 끼어들어 아래를 밀어내지 않게, 지난번에 받은 안내를 먼저 보여 준다
+        try { drawExams(JSON.parse(localStorage.getItem('exams')) || []); } catch (err) { /* 처음 열었거나 저장이 막힌 브라우저 */ }
         try {
-            const list = (await sheetCSV(EXAM_TAB)).filter(r => r[0] && (r[1] || r[2]) && dayNumber(r[3]) <= todayNumber() && !isOver(r[4]));
-            // 마지막 날이 적힌 시험 안내가 보이는 동안 연필 친구가 머리띠를 한다
-            const examUntil = Math.max(0, ...list.map(r => dayNumber(r[4])));
-            dressPal(examUntil);
-            try { localStorage.setItem('examUntil', examUntil); } catch (err) { /* 다음에 다시 읽는다 */ }
-            const part = (name, text) => text ? `<dt>${name}</dt><dd>${esc(text)}</dd>` : '';
-            const until = v => { const n = dayNumber(v); return n ? `<small>${Math.floor(n / 100) % 100}월 ${n % 100}일까지</small>` : ''; };
-            $('exam').hidden = !list.length;
-            $('exam').innerHTML = '<details class="fold"><summary>시험 대비 안내</summary><div>'
-                + list.map(r => `<article><h3>${esc(r[0])}${until(r[4])}</h3><dl>${part('시험 범위', r[1])}${part('준비할 것', r[2])}</dl></article>`).join('') + '</div></details>';
-        } catch (err) { /* 못 받으면 나오지 않는다 */ }
+            const rows = (await sheetCSV(EXAM_TAB)).filter(r => r[0] && (r[1] || r[2]) && !isOver(r[4]));
+            drawExams(rows);
+            try { localStorage.setItem('exams', JSON.stringify(rows)); } catch (err) { /* 다음에 다시 받는다 */ }
+        } catch (err) { /* 못 받으면 지난번 안내를 그대로 둔다 */ }
+    }
+
+    let examHtml = '';
+    function drawExams(rows) {
+        const list = rows.filter(r => dayNumber(r[3]) <= todayNumber() && !isOver(r[4]));
+        // 마지막 날이 적힌 시험 안내가 보이는 동안 연필 친구가 머리띠를 한다
+        const examUntil = Math.max(0, ...list.map(r => dayNumber(r[4])));
+        dressPal(examUntil);
+        try { localStorage.setItem('examUntil', examUntil); } catch (err) { /* 다음에 다시 읽는다 */ }
+        const part = (name, text) => text ? `<dt>${name}</dt><dd>${esc(text)}</dd>` : '';
+        const until = v => { const n = dayNumber(v); return n ? `<small>${Math.floor(n / 100) % 100}월 ${n % 100}일까지</small>` : ''; };
+        const html = list.length ? '<details class="fold"><summary>시험 대비 안내</summary><div>'
+            + list.map(r => `<article><h3>${esc(r[0])}${until(r[4])}</h3><dl>${part('시험 범위', r[1])}${part('준비할 것', r[2])}</dl></article>`).join('') + '</div></details>' : '';
+        if (html === examHtml) return; // 같은 내용이면 펼쳐 둔 안내를 접지 않는다
+        examHtml = html;
+        $('exam').hidden = !list.length;
+        $('exam').innerHTML = html;
     }
 
     /* 홈 화면에 추가. 앱처럼 따로 열리면 구글 로그인이 막힐 수 있어서, 쓰던 브라우저에서 열리는 바로가기로 안내한다 */
@@ -1002,13 +1072,15 @@
     function drawMyFavs() {
         const list = favClasses();
         $('myFavs').innerHTML = list.length ? '<p class="hint">형제자매가 함께 다니면 반마다 이름표를 붙여 주세요. 첫 화면에서 아이별로 묶어 보여 줍니다.</p>' + group('', list, title, favRow)
-            : `<p class="hint">${classes ? '아직 없습니다. 아래에서 반을 골라 주세요.' : '반을 불러오는 중입니다…'}</p>`;
+            : '<p class="hint">아직 없습니다. 아래에서 반을 골라 주세요.</p>';
     }
 
     function drawMe() {
         drawMyFavs();
-        const names = gradesOf((classes || []).filter(c => !c.last));
+        if (!classes) { $('myChips').innerHTML = listFailed ? NOLIST : blanks('myChips', 8); $('myList').innerHTML = ''; return; }
+        const names = gradesOf(classes.filter(c => !c.last));
         if (!names.includes(myGrade)) myGrade = '';
+        setSize('myChips', names.length);
         $('myChips').innerHTML = names.map(g => `<button type="button" data-grade="${esc(g)}" aria-pressed="${g === myGrade}">${esc(g)}</button>`).join('');
         $('myList').innerHTML = myGrade ? gradeList(myGrade, pickRow) : '';
     }
@@ -1019,16 +1091,21 @@
         const seq = ++openSeq, view = $('view');
         $('results').innerHTML = ''; $('searchCard').hidden = true; $('favs').hidden = true; $('me').hidden = true; $('meBar').hidden = true;
         view.hidden = false; $('notice').hidden = true;
-        view.innerHTML = BACK + '<div class="note wait">과제를 불러오는 중입니다…</div>';
+        // 조금 전에 받은 과제는 바로 보여 주고, 그 사이 바뀐 것이 있을 때만 다시 그린다
+        const got = homework.get(id), ready = !!got && Date.now() - got.at < KEEP;
+        const show = data => { current = data; current.id = id; calMonth = picked = null; shown = 0; render(); };
+        if (ready) show(got.data); else view.innerHTML = BACK + '<div class="note wait">과제를 불러오는 중입니다…</div>';
         scrollTo(0, 0);
         try {
             const data = (await get(id)).data;
-            if (seq !== openSeq) return;
-            current = data; current.id = id; calMonth = picked = null; shown = 0;
+            data.id = id;
             remember(id, data);
-            render();
+            if (seq !== openSeq || ready && JSON.stringify(data) === JSON.stringify(got.data)) return;
+            if (!ready) return show(data);
+            current = data; render(); // 보던 날짜와 열어 둔 달력은 그대로 둔다
+            if (calMonth) drawCal();
         } catch (err) {
-            if (token && seq === openSeq) view.innerHTML = BACK + '<div class="note">지금은 과제를 불러올 수 없습니다.<br>' + retryButton(id) + '</div>';
+            if (!ready && token && seq === openSeq) view.innerHTML = BACK + '<div class="note">지금은 과제를 불러올 수 없습니다.<br>' + retryButton(id) + '</div>';
         }
     }
 
@@ -1098,7 +1175,7 @@
     const onList = e => {
         const b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.star) return toggleStar(b.dataset.star);
+        if (b.dataset.star) return b.closest('#favs') ? removeFav(b.dataset.star) : toggleStar(b.dataset.star);
         if (b.dataset.send) return sendWork(b);
         if (b.dataset.ask) return askWork(b);
         if (b.dataset.retry) return retryTodo(b.dataset.retry);
@@ -1160,9 +1237,11 @@
         if (!b.dataset.star) return;
         // 위쪽 즐겨찾기가 늘거나 줄어도 누르던 반이 손가락 밑에서 움직이지 않게 한다
         const y = b.getBoundingClientRect().top;
-        toggleStar(b.dataset.star); drawMyFavs();
+        if (b.closest('#myFavs')) removeFav(b.dataset.star); else toggleStar(b.dataset.star);
         if (b.isConnected) scrollBy(0, b.getBoundingClientRect().top - y);
     });
+
+    $('undo').addEventListener('click', e => { if (!e.target.closest('button') || !undo) return; const back = undo; hideUndo(); back(); });
 
     $('inquiry').addEventListener('submit', e => { e.preventDefault(); sendInquiry(); });
 
