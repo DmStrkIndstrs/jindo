@@ -42,7 +42,7 @@ function sendCode(email) {
     if (sent >= CODES_PER_HOUR || total >= CODES_AT_ONCE) return '';
     cache.put(mine, String(sent + 1), 3600);
     cache.put(all, String(total + 1), 3600);
-    const made = ('00000' + bytesToBig(randomBytes()) % 1000000n).slice(-6);
+    const made = ('00000' + bytesToBig(randomBytes()) % BigInt(1000000)).slice(-6);
     cache.put('pc:' + email, JSON.stringify({ code: made, left: CODE_TRIES }), CODE_MINUTES * 60);
     return made;
   });
@@ -205,19 +205,21 @@ function fromB64(text) {
   if (!/^[\w-]{1,200}$/.test(text)) return [];
   try { return unsigned(Utilities.base64DecodeWebSafe(text + '==='.slice((text.length + 3) % 4))); } catch (err) { return []; }
 }
-const bytesToBig = function (bytes) { return bytes.reduce(function (n, b) { return n << 8n | BigInt(b); }, 0n); };
-const bigToBytes = function (n) { const out = []; for (let i = 0; i < 32; i++) { out.unshift(Number(n & 255n)); n >>= 8n; } return out; };
+/** Apps Script 편집기는 1n 같은 큰 수 표기를 저장하지 못해 이름을 붙여 쓴다 */
+const B0 = BigInt(0), B1 = BigInt(1), B2 = BigInt(2), B3 = BigInt(3), B8 = BigInt(8), B255 = BigInt(255);
+const bytesToBig = function (bytes) { return bytes.reduce(function (n, b) { return n << B8 | BigInt(b); }, B0); };
+const bigToBytes = function (n) { const out = []; for (let i = 0; i < 32; i++) { out.unshift(Number(n & B255)); n >>= B8; } return out; };
 /** Apps Script 에는 난수 함수가 따로 없어, 안전한 난수로 만드는 UUID 여러 개를 섞어 32바이트를 만든다 */
 const randomBytes = function () { return sha256(textBytes([1, 2, 3, 4].map(function () { return Utilities.getUuid(); }).join())); };
-const randomScalar = function () { return bytesToBig(randomBytes()) % (EC_N - 1n) + 1n; };
+const randomScalar = function () { return bytesToBig(randomBytes()) % (EC_N - B1) + B1; };
 
 /* P-256 타원 곡선 */
-const EC_P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn, EC_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
-const EC_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
-const EC_G = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n];
-const mod = function (a, m) { const r = a % m; return r < 0n ? r + m : r; };
+const EC_P = BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), EC_N = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+const EC_B = BigInt('0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b');
+const EC_G = [BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];
+const mod = function (a, m) { const r = a % m; return r < B0 ? r + m : r; };
 function inverse(a, m) {
-  let r = mod(a, m), old = m, s = 1n, was = 0n;
+  let r = mod(a, m), old = m, s = B1, was = B0;
   while (r) { const q = old / r; [old, r] = [r, old - q * r]; [was, s] = [s, was - q * s]; }
   return mod(was, m);
 }
@@ -226,13 +228,13 @@ function add(p, q) {
   if (!p) return q;
   if (!q) return p;
   if (p[0] === q[0] && p[1] !== q[1]) return null;
-  const slope = p[0] === q[0] ? mod((3n * p[0] * p[0] - 3n) * inverse(2n * p[1], EC_P), EC_P) : mod((q[1] - p[1]) * inverse(q[0] - p[0], EC_P), EC_P);
+  const slope = p[0] === q[0] ? mod((B3 * p[0] * p[0] - B3) * inverse(B2 * p[1], EC_P), EC_P) : mod((q[1] - p[1]) * inverse(q[0] - p[0], EC_P), EC_P);
   const x = mod(slope * slope - p[0] - q[0], EC_P);
   return [x, mod(slope * (p[0] - x) - p[1], EC_P)];
 }
 function multiply(k, p) {
   let out = null;
-  for (; k; k >>= 1n) { if (k & 1n) out = add(out, p); p = add(p, p); }
+  for (; k; k >>= B1) { if (k & B1) out = add(out, p); p = add(p, p); }
   return out;
 }
 const publicBytes = function (secret) { const p = multiply(secret, EC_G); return [4].concat(bigToBytes(p[0]), bigToBytes(p[1])); };
@@ -240,7 +242,7 @@ const pointOf = function (bytes) { return [bytesToBig(bytes.slice(1, 33)), bytes
 function onCurve(bytes) {
   if (bytes.length !== 65 || bytes[0] !== 4) return false;
   const x = pointOf(bytes)[0], y = pointOf(bytes)[1];
-  return x < EC_P && y < EC_P && mod(y * y - x * x * x + 3n * x - EC_B, EC_P) === 0n;
+  return x < EC_P && y < EC_P && mod(y * y - x * x * x + B3 * x - EC_B, EC_P) === B0;
 }
 function sign(bytes, secret) {
   const hash = bytesToBig(sha256(bytes));
@@ -258,11 +260,11 @@ function gcm(key, nonce, text) {
     const pad = counter(i / 16 + 2);
     text.slice(i, i + 16).forEach(function (b, j) { out.push(b ^ pad[j]); });
   }
-  let tag = 0n;
+  let tag = B0;
   const mix = function (block) {
     let v = h, x = tag ^ block;
-    tag = 0n;
-    for (let i = 127n; i >= 0n; i--) { if (x >> i & 1n) tag ^= v; v = v & 1n ? v >> 1n ^ 0xe1n << 120n : v >> 1n; }
+    tag = B0;
+    for (let i = BigInt(127); i >= B0; i--) { if (x >> i & B1) tag ^= v; v = v & B1 ? v >> B1 ^ BigInt(0xe1) << BigInt(120) : v >> B1; }
   };
   for (let i = 0; i < out.length; i += 16) mix(bytesToBig16(out.slice(i, i + 16)));
   mix(BigInt(out.length * 8));
