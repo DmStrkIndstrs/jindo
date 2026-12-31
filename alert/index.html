@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#dfe3f6">
+<meta name="robots" content="noindex, nofollow">
+<title>과제 문의 알림 - 행당제일학원</title>
+<meta property="og:title" content="행당제일학원 과제 문의 알림">
+<meta property="og:description" content="선생님 폰으로 과제 문의를 바로 받습니다.">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-title" content="과제 문의 알림">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+    :root { --ink:#1b1b2b; --muted:#5d5f74; --navy:#14127f; --fill:#f3f4fb; --tint:#e8eaf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding-top:env(safe-area-inset-top); background:linear-gradient(#dfe3f6, var(--fill)) 0 0 / 100% 380px no-repeat var(--fill); color:var(--ink); font:400 17px/1.55 'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; letter-spacing:-.012em; word-break:keep-all; }
+    header, main { max-width:520px; margin:0 auto; }
+    header { padding:12px 20px 20px; }
+    .brand { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:16px; font-weight:700; color:var(--navy); }
+    .brand img { margin-left:-6px; mix-blend-mode:multiply; }
+    h1 { margin:0; color:var(--navy); font-size:34px; font-weight:800; line-height:1.2; letter-spacing:-.04em; }
+    header p:last-child { margin:8px 0 0; color:var(--muted); }
+    main { padding:0 16px 48px; }
+    section { padding:24px 20px; border-radius:20px; background:#fff; box-shadow:0 1px 2px rgba(20,18,127,.05), 0 10px 28px -10px rgba(20,18,127,.12); }
+    h2 { margin:0 0 6px; font-size:21px; letter-spacing:-.025em; }
+    section p { margin:0 0 12px; }
+    .hint { color:var(--muted); font-size:15px; }
+    ol { margin:12px 0 0; padding-left:22px; } li { padding:5px 0; } li::marker { color:var(--navy); font-weight:700; }
+    li svg { width:18px; height:18px; margin:0 2px; vertical-align:-3px; fill:none; stroke:var(--navy); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    label { display:block; margin:16px 0 8px; font-size:15px; font-weight:600; color:var(--muted); }
+    input { width:100%; padding:13px 16px; border:0; border-radius:14px; background:var(--fill); color:inherit; font:inherit; -webkit-appearance:none; appearance:none; }
+    #code { font-size:24px; font-weight:700; letter-spacing:.2em; font-variant-numeric:tabular-nums; }
+    button, .link { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; margin-top:12px; padding:0 16px; border:0; border-radius:14px; background:var(--tint); color:var(--navy); font:inherit; font-weight:700; text-decoration:none; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:scale .16s cubic-bezier(.23,1,.32,1); }
+    button:active:not(:disabled) { scale:.97; }
+    button.main { background:var(--navy); color:#fff; }
+    button.quiet { background:none; color:var(--muted); font-weight:600; }
+    button:disabled { opacity:.6; cursor:default; }
+    :is(button, input, a):focus-visible { outline:3px solid #6cb0f5; outline-offset:2px; }
+    #say { margin:16px 4px 0; font-weight:600; } #say:empty { display:none; }
+    [hidden] { display:none !important; }
+    @media (prefers-reduced-motion:reduce) { button { transition:none; } }
+</style>
+</head>
+<body>
+<header>
+    <p class="brand"><img src="../logo.webp" alt="" width="48" height="48">행당제일학원</p>
+    <h1>과제 문의 알림</h1>
+    <p>학부모님이 과제를 문의하시면 선생님 폰으로 바로 알려 드립니다.</p>
+</header>
+<main>
+    <section id="wait"><p class="hint" style="margin:0">확인하는 중입니다…</p></section>
+    <section id="guide" hidden></section>
+    <form id="mail" hidden><section>
+        <h2>선생님 확인</h2>
+        <p class="hint">학원에 등록된 이메일로 인증번호를 보내 드립니다.</p>
+        <label for="email">이메일</label>
+        <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="254" required>
+        <button class="main">인증번호 받기</button>
+    </section></form>
+    <form id="check" hidden><section>
+        <h2>인증번호 입력</h2>
+        <p class="hint" id="sentTo"></p>
+        <label for="code">인증번호 6자리</label>
+        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        <button class="main">알림 켜기</button>
+        <p class="hint" style="margin:12px 0 0">폰이 알림을 허용할지 물으면 ‘허용’을 눌러 주세요.</p>
+        <button type="button" class="quiet" id="again">이메일 다시 적기</button>
+    </section></form>
+    <section id="on" hidden>
+        <h2>알림이 켜져 있습니다</h2>
+        <p class="hint">과제 문의가 오면 이 기기로 알려 드립니다. 메일도 지금처럼 함께 갑니다.</p>
+        <button type="button" class="main" id="test">시험 알림 받아 보기</button>
+        <a class="link" href="https://dmstrkindstrs.github.io/jeilaca/">진도기록 열기</a>
+        <button type="button" class="quiet" id="off">이 기기의 알림 끄기</button>
+    </section>
+    <p id="say" role="status"></p>
+</main>
+<script>
+    const API = 'https://script.google.com/macros/s/AKfycby9rzXLXx6RV0n5F8PplrTPvuDdLj2Iir6_gfcrjZzYdyXwrqy3zM7LZA062adk-Pn9VQ/exec';
+    const $ = id => document.getElementById(id), say = text => { $('say').textContent = text; };
+    const show = id => ['wait', 'guide', 'mail', 'check', 'on'].forEach(x => { $(x).hidden = x !== id; });
+    const ua = navigator.userAgent, ipad = /iPad/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1, ios = ipad || /iPhone|iPod/.test(ua);
+    const asApp = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
+    const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps/i.test(ua);
+    const device = ipad ? '아이패드' : ios ? '아이폰' : /Android/.test(ua) ? '안드로이드' : '컴퓨터';
+    const SHARE = '<svg viewBox="0 0 20 20" role="img" aria-label="네모에서 위로 나온 화살표"><path d="M10 12V2M6.500 5.500 10 2l3.500 3.500M6 8H4v10h12V8h-2"/></svg>';
+    let reg, pushKey;
+
+    async function call(what) {
+        const got = await (await fetch(API, { method: 'POST', body: JSON.stringify(what) })).json();
+        if (!got.ok) throw Object.assign(new Error(got.error), { server: true, off: got.off });
+        return got;
+    }
+    /** 서버가 준 안내는 그대로, 그 밖의 오류는 우리말로 바꿔 보여 준다 */
+    const fail = (err, text) => say(err.server ? err.message + '.' : text);
+
+    function guide(head, text, steps) {
+        $('guide').innerHTML = `<h2>${head}</h2><p class="hint">${text}</p>` + (steps ? '<ol>' + steps.map(s => `<li>${s}</li>`).join('') + '</ol>' : '');
+        show('guide');
+    }
+    const blocked = () => guide('알림이 막혀 있습니다', '폰 설정에서 알림을 허용한 뒤 이 화면을 다시 열어 주세요.',
+        ios ? ['아이폰 ‘설정’을 엽니다.', '‘알림’에서 ‘과제 문의 알림’을 고릅니다.', '‘알림 허용’을 켭니다.']
+            : ['주소창 왼쪽의 아이콘을 누릅니다.', '‘권한’에서 ‘알림’을 ‘허용’으로 바꿉니다.']);
+
+    /** 메일 앱에 다녀오는 사이 화면이 새로 열려도 번호 적는 칸이 나오게, 이메일을 10분 동안 적어 둔다 */
+    const waiting = {
+        get() { try { const w = JSON.parse(localStorage.getItem('alertMail')); return w && Date.now() - w.at < 6e5 ? w.email : ''; } catch (err) { return ''; } },
+        set(email) { try { if (email) localStorage.setItem('alertMail', JSON.stringify({ email, at: Date.now() })); else localStorage.removeItem('alertMail'); } catch (err) { /* 저장이 막힌 브라우저 */ } }
+    };
+    function askCode(email) {
+        $('email').value = email;
+        $('sentTo').textContent = `${email} 이 학원에 등록된 주소라면 인증번호가 갔습니다. 안 보이면 스팸함도 봐 주세요.`;
+        show('check');
+    }
+
+    async function getKey() {
+        if (!pushKey) {
+            const got = await (await fetch(API + '?pushKey=1')).json();
+            if (!got.key) throw new Error('key');
+            pushKey = Uint8Array.from(atob(got.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        }
+        return pushKey;
+    }
+    async function subscribe() {
+        const options = { userVisibleOnly: true, applicationServerKey: await getKey() };
+        try { return await reg.pushManager.subscribe(options); }
+        catch (err) { // 예전 열쇠로 켜 둔 것이 남아 있으면 지우고 다시 한다
+            const old = await reg.pushManager.getSubscription();
+            if (!old) throw err;
+            await old.unsubscribe();
+            return reg.pushManager.subscribe(options);
+        }
+    }
+
+    async function start() {
+        if (inApp) return guide('다른 브라우저로 열어 주세요', '이 앱 안에서는 알림을 켤 수 없습니다. 메뉴에서 ‘다른 브라우저로 열기’를 눌러 ' + (ios ? '사파리로' : '크롬이나 삼성 인터넷으로') + ' 열어 주세요.');
+        if (ios && !asApp) return guide('먼저 홈 화면에 추가해 주세요', '아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다.', [
+            `사파리 화면의 공유 버튼 ${SHARE}을 누릅니다. 안 보이면 점 세 개(···) 버튼을 먼저 누릅니다.`, '목록을 아래로 내려 ‘홈 화면에 추가’를 누릅니다.',
+            '‘웹 앱으로 열기’가 보이면 <b>켜 둔 채로</b> ‘추가’를 누릅니다.', '홈 화면에 생긴 ‘과제 문의 알림’을 열어 이어서 진행합니다.']);
+        if (!('serviceWorker' in navigator) || !window.PushManager || !window.Notification) return guide('이 기기에서는 켤 수 없습니다', ios ? '아이폰 소프트웨어를 최신으로 올린 뒤 다시 열어 주세요. iOS 16.4부터 됩니다.' : '크롬이나 삼성 인터넷의 최신 버전으로 열어 주세요.');
+        await navigator.serviceWorker.register('sw.js');
+        reg = await navigator.serviceWorker.ready;
+        if (Notification.permission === 'denied') return blocked();
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && (await call({ action: 'pushState', endpoint: sub.endpoint })).on) return show('on');
+        getKey().catch(() => { /* 누를 때 다시 받는다 */ });
+        const email = waiting.get();
+        if (email) askCode(email); else show('mail');
+    }
+
+    /** 처리하는 동안 단추를 잠근다 */
+    const busy = (box, work) => async e => {
+        e.preventDefault();
+        const btns = [...$(box).querySelectorAll('button')];
+        btns.forEach(b => { b.disabled = true; });
+        try { await work(); } finally { btns.forEach(b => { b.disabled = false; }); }
+    };
+
+    $('mail').onsubmit = busy('mail', async () => {
+        const email = $('email').value.trim();
+        say('인증번호를 보내는 중입니다…');
+        try { await call({ action: 'pushCode', email }); }
+        catch (err) { return fail(err, '보내지 못했습니다. 다시 눌러 주세요.'); }
+        waiting.set(email);
+        say(''); askCode(email); $('code').value = ''; $('code').focus();
+    });
+
+    $('check').onsubmit = busy('check', async () => {
+        // 아이폰은 단추를 누른 바로 그 순간에만 허용 창을 띄울 수 있어 가장 먼저 묻는다
+        const answer = await Notification.requestPermission();
+        if (answer === 'denied') return blocked();
+        if (answer !== 'granted') return say('알림을 허용해야 켤 수 있습니다. 다시 눌러 ‘허용’을 골라 주세요.');
+        say('알림을 켜는 중입니다…');
+        try {
+            const sub = await subscribe(), { endpoint, keys } = sub.toJSON();
+            const got = await call({ action: 'pushOn', email: $('email').value.trim(), code: $('code').value.trim(), endpoint, key: keys.p256dh, auth: keys.auth, device });
+            waiting.set(''); show('on');
+            say(got.sent ? '시험 알림을 보냈습니다. 잠시 뒤 폰에 뜨는지 봐 주세요.' : '알림은 켰지만 시험 알림을 보내지 못했습니다. 위 단추로 다시 받아 보세요.');
+        } catch (err) { fail(err, '알림을 켜지 못했습니다. 다시 눌러 주세요.'); }
+    });
+
+    $('again').onclick = () => { waiting.set(''); say(''); show('mail'); };
+
+    $('test').onclick = busy('on', async () => {
+        say('보내는 중입니다…');
+        try {
+            const sub = await reg.pushManager.getSubscription();
+            if (!sub) { say('알림이 꺼져 있습니다. 다시 켜 주세요.'); return show('mail'); }
+            const got = await call({ action: 'pushTest', endpoint: sub.endpoint });
+            say(got.sent ? '시험 알림을 보냈습니다. 잠시 뒤 폰에 뜨는지 봐 주세요.' : '보내지 못했습니다. 알림을 껐다가 다시 켜 주세요.');
+        } catch (err) { if (err.off) show('mail'); fail(err, '보내지 못했습니다. 다시 눌러 주세요.'); }
+    });
+
+    $('off').onclick = busy('on', async () => {
+        say('끄는 중입니다…');
+        try {
+            const sub = await reg.pushManager.getSubscription();
+            if (sub) { await call({ action: 'pushOff', endpoint: sub.endpoint }); await sub.unsubscribe(); }
+            show('mail'); say('이 기기의 알림을 껐습니다. 메일은 그대로 갑니다.');
+        } catch (err) { fail(err, '끄지 못했습니다. 다시 눌러 주세요.'); }
+    });
+
+    start().catch(() => guide('지금은 확인할 수 없습니다', '인터넷 연결을 보고 이 화면을 다시 열어 주세요.'));
+</script>
+</body>
+</html>

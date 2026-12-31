@@ -6,11 +6,12 @@
  * 그 밖의 사람은 자기 이메일로 보낸 글과 그 답변만 볼 수 있다. 답변은 시트의 '답변' 칸에 직접 적어도 된다.
  * 과제가 하나도 없는 반에서 '과제 문의하기'를 누르면 그 반 담당 선생님께 메일이 간다. '선생님' 탭의 A열에 진도표의 담당 글자(예: 강),
  * B열에 이메일을 적는다. 같은 글자를 중등과 고등에서 다른 분이 쓰면 '중등 강', '고등 강' 으로 나눠 적는다. 적히지 않은 담당은 관리자에게 간다.
+ * 알림을 켠 폰에는 메일과 함께 푸시 알림도 간다 (같은 프로젝트의 Push.gs).
  * 학원 공지도 여기에 둔다. 쓰고 고치고 지우는 것은 관리자만 할 수 있고, 읽는 것은 로그인하지 않은 사람도 할 수 있다.
  * '공지' 탭은 첫 공지를 올릴 때 저절로 생긴다.
  * 관리자와 선생님 이메일은 이 파일이 아니라 시트에만 적는다. 이 파일은 누구나 볼 수 있는 저장소에 있다.
  *
- * 배포: 시트 > 확장 프로그램 > Apps Script 에 이 내용을 붙여넣기 → 저장 → 배포 > 새 배포 > 웹 앱
+ * 배포: 시트 > 확장 프로그램 > Apps Script 에 이 내용과 Push.gs 를 각각 붙여넣기 → 저장 → 배포 > 새 배포 > 웹 앱
  *       실행: 나 / 액세스 권한: 모든 사용자
  *       고친 뒤에는 배포 관리 > 연필 > 새 버전 (주소가 그대로 남는다)
  *
@@ -39,6 +40,10 @@ function doGet(e) {
     try { return json({ ok: true, notices: publicNotices() }); }
     catch (err) { console.error(err); return json({ ok: false, error: '지금은 공지를 불러올 수 없습니다' }); }
   }
+  if (e && e.parameter && e.parameter.pushKey) {
+    try { return json({ ok: true, key: toB64(vapidKeys().open) }); }
+    catch (err) { console.error(err); return json({ ok: false, error: '지금은 알림을 켤 수 없습니다' }); }
+  }
   return json({ ok: true, message: '학부모 문의함 작동 중' });
 }
 
@@ -46,6 +51,7 @@ function doPost(e) {
   let out;
   try {
     const body = JSON.parse(e.postData.contents);
+    if (/^push/.test(body.action)) return json(pushAction(body)); // 선생님 폰 알림. 구글 로그인 대신 메일 인증번호로 확인한다
     const email = signedInEmail(String(body.token || ''));
     if (!email) out = { ok: false, login: true, error: '로그인이 필요합니다' };
     else if (body.action === 'send') out = send(email, body);
@@ -111,8 +117,14 @@ function askHomework(email, id) {
   const to = teacherMails(codes, sheet.name, teacherRows(), admins());
   if (!to.length) throw new Error('메일을 받을 사람이 없습니다');
   const name = parts[2].indexOf(parts[1]) === 0 ? parts[2] : parts[1] + ' ' + parts[2];
-  MailApp.sendEmail(to.join(','), '[과제 알림장] ' + name + ' 과제 문의가 왔습니다',
-    name + ' 반의 과제가 알림장에 하나도 없어 학부모님이 문의했습니다.\n아래 진도기록에서 과제를 입력하면 약 10분 안에 학부모님께 보입니다.\n\n' + ENTRY_PAGE);
+  const pushed = pushToEmails(to, { title: name + ' 과제 문의', body: '알림장에 과제가 없어 학부모님이 문의했습니다. 눌러서 과제를 입력해 주세요.', url: ENTRY_PAGE });
+  try {
+    MailApp.sendEmail(to.join(','), '[과제 알림장] ' + name + ' 과제 문의가 왔습니다',
+      name + ' 반의 과제가 알림장에 하나도 없어 학부모님이 문의했습니다.\n아래 진도기록에서 과제를 입력하면 약 10분 안에 학부모님께 보입니다.\n\n' + ENTRY_PAGE);
+  } catch (err) {
+    if (!pushed) throw err; // 푸시 알림이라도 갔으면 전해진 것이다
+    console.error(err);
+  }
   cache.put(key, '1', ASK_AGAIN);
   return { ok: true };
 }

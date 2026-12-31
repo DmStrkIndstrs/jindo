@@ -1,0 +1,14 @@
+{
+  "name": "행당제일학원 과제 문의 알림",
+  "short_name": "과제 문의 알림",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f4fb",
+  "theme_color": "#dfe3f6",
+  "icons": [
+    { "src": "../icon-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}
